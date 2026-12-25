@@ -27,8 +27,8 @@ body{
   font:15px/1.45 "Trebuchet MS",Verdana,sans-serif;
   padding:10px 10px 28px;
 }
-main{width:100%;max-width:520px;margin:auto;display:grid;gap:10px;min-width:0}
-.workspace{display:grid;gap:12px;align-items:start;min-width:0}
+main{width:100%;max-width:520px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
 .workspace > *{min-width:0}
 .workspace.playing #stage{order:1}
 .workspace.playing #infoBox{order:2}
@@ -54,9 +54,9 @@ h1{
   text-shadow:3px 3px 0 var(--pink);
   user-select:none;
 }
-.hdr-btns{display:flex;gap:6px}
+.hdr-btns{display:flex;flex:none;gap:6px}
 .icon-btn{
-  flex:none;width:36px;height:36px;padding:0;
+  flex:none;width:36px;min-width:36px;height:36px;padding:0;
   display:grid;place-items:center;
   background:var(--ink);color:#fff;
   border:2px solid #ffffff30;border-radius:10px;
@@ -624,7 +624,8 @@ function saveRecords(won){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(rec)); }catch{}
 }
 function saveRun(){
-  if(!s || s.phase === "title" || s.phase === "win" || s.phase === "lose"){ clearSave(); return; }
+  if(!s || s.phase === "title") return; // keep the saved run so it can be resumed
+  if(s.phase === "win" || s.phase === "lose"){ clearSave(); return; }
   try{
     const data = {...s};
     delete data.key;
@@ -860,6 +861,11 @@ function resumeRun(){
   const saved = loadSave();
   if(!saved){ toast("No saved run found."); return; }
   s = saved;
+  const c = s.cust;
+  if(c && c.type === "buyer") c.item = s.stash.find(x => x.id === c.itemId) || c.item;
+  // drop a "checking/thinking" bubble left by an action the reload interrupted
+  const lastMsg = c && c.chat[c.chat.length - 1];
+  if(lastMsg && /Inspecting closely|is thinking/.test(lastMsg.text)) c.chat.pop();
   if(s.phase === "counter") startTimer();
   sfx("click");
   toast(`Resumed Day ${s.day}!`);
