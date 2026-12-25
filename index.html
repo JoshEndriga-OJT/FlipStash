@@ -5,157 +5,1441 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flip Stash</title>
 <style>
-:root{--bg:#27215c;--ink:#1b1640;--card:#fff;--sun:#ffd23f;--pink:#ff4f8b;--mint:#1fbf8f;--dim:#c9c4f5}
+:root{
+  --bg:#211b4e;
+  --bg2:#2d2568;
+  --ink:#171236;
+  --card:#ffffff;
+  --sun:#ffd23f;
+  --pink:#ff4f8b;
+  --mint:#1fbf8f;
+  --sky:#4cc9f0;
+  --dim:#c9c4f5;
+  --muted:#645f8c;
+  --danger:#ff4d6d;
+}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg) radial-gradient(#ffffff14 1px,transparent 1px) 0 0/16px 16px;color:var(--ink);font:15px/1.45 "Trebuchet MS",Verdana,sans-serif;padding:12px}
-main{max-width:460px;margin:auto;display:grid;gap:12px}
-h1{color:var(--sun);font:900 30px/1 Impact,"Arial Black",sans-serif;letter-spacing:1px;text-shadow:3px 3px 0 var(--pink)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.stats div{background:var(--ink);color:var(--dim);border-radius:8px;padding:6px;text-align:center;font-size:12px}
-.stats b{display:block;color:#fff;font-size:18px}
-#trend{background:var(--sun);border-radius:8px;padding:8px 10px;font-weight:700}
-.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:16px;text-align:center;animation:in .25s ease-out}
-.icon{font-size:64px;line-height:1.2}
-.tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:1px 9px;margin:4px 2px;font-size:12px;font-weight:700}
-.rush{background:var(--pink);color:#fff}
-.price{font:900 36px Impact,"Arial Black",sans-serif}
-.note{font-style:italic;margin:6px 0 12px}
-.btns{display:flex;gap:8px}
-button{flex:1;font:700 15px inherit;font-family:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:11px 4px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s}
-button:hover:enabled{transform:translateY(-2px)}
+html,body{max-width:100%;overflow-x:hidden}
+body{
+  min-height:100dvh;
+  background:var(--bg) radial-gradient(#ffffff16 1px,transparent 1px) 0 0/16px 16px;
+  color:var(--ink);
+  font:15px/1.45 "Trebuchet MS",Verdana,sans-serif;
+  padding:10px 10px 28px;
+}
+main{width:100%;max-width:520px;margin:auto;display:grid;gap:10px;min-width:0}
+.workspace{display:grid;gap:12px;align-items:start;min-width:0}
+.workspace > *{min-width:0}
+.workspace.playing #stage{order:1}
+.workspace.playing #infoBox{order:2}
+.workspace.playing #stashBox{order:3}
+
+@media(min-width:960px){
+  body{padding:12px 14px 28px}
+  main{max-width:1180px}
+  .workspace.playing{
+    grid-template-columns:315px minmax(380px,1fr) 295px;
+  }
+  .workspace.playing #stashBox{order:1}
+  .workspace.playing #stage{order:2}
+  .workspace.playing #infoBox{order:3}
+}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{
+  color:var(--sun);
+  font:900 30px/1 Impact,"Arial Black",sans-serif;
+  letter-spacing:1.2px;
+  text-shadow:3px 3px 0 var(--pink);
+  user-select:none;
+}
+.hdr-btns{display:flex;gap:6px}
+.icon-btn{
+  flex:none;width:36px;height:36px;padding:0;
+  display:grid;place-items:center;
+  background:var(--ink);color:#fff;
+  border:2px solid #ffffff30;border-radius:10px;
+  box-shadow:none;font-size:16px;cursor:pointer;
+}
+.icon-btn:hover{background:#342b75;transform:translateY(-1px)}
+
+/* HUD & Progress */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stats div{
+  position:relative;min-width:0;
+  background:var(--ink);color:var(--dim);
+  border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;
+  border:2px solid #ffffff12;
+}
+.stats b{display:block;color:#fff;font-size:16px;line-height:1.25}
+@media(max-width:520px){
+  .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .stats > div:nth-child(1){grid-column:span 2}
+  .stats > div:nth-child(2){grid-column:span 2}
+  .stats > div:nth-child(5){grid-column:span 2;order:3}
+  .stats > div:nth-child(3){grid-column:span 3;order:4}
+  .stats > div:nth-child(4){grid-column:span 3;order:5}
+  .stats b{font-size:15px}
+}
+.stats div.urgent b{color:var(--pink);animation:pulse .7s infinite alternate}
+.delta{
+  position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+  font-weight:900;font-size:13px;pointer-events:none;
+  animation:floatUp .9s ease-out forwards;
+}
+.delta.pos{color:var(--mint)}
+.delta.neg{color:var(--pink)}
+
+.goal-wrap{
+  background:var(--ink);border-radius:99px;padding:4px;
+  border:2px solid #ffffff16;position:relative;height:22px;overflow:hidden;
+}
+.goal-bar{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--mint),var(--sun));
+  transition:width .35s cubic-bezier(.22,1,.36,1);
+}
+.goal-txt{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;
+}
+
+/* Trend & Rumor ticker */
+.ticker{display:grid;gap:4px}
+#trend{
+  background:var(--sun);border-radius:10px;padding:7px 10px;
+  font-weight:800;font-size:14px;border:2px solid var(--ink);
+  display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+}
+#rumor{
+  background:#ffffff14;color:var(--dim);border-radius:8px;
+  padding:5px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+
+/* Main Stage Card */
+.card{
+  background:var(--card);border:3px solid var(--ink);border-radius:16px;
+  box-shadow:5px 5px 0 var(--ink);padding:14px;text-align:center;
+  animation:in .2s ease-out;position:relative;min-width:0;max-width:100%;
+}
+@media(max-width:520px){
+  .card{padding:12px;box-shadow:3px 3px 0 var(--ink)}
+  h1{font-size:25px}
+  h2{font-size:19px}
+  .cust-avatar{width:40px;height:40px;font-size:28px}
+  .reply-btn{padding:9px 10px;font-size:12.5px}
+  .inv-top{flex-wrap:wrap}
+  .chance-pill{white-space:nowrap}
+}
+.phase-pill{
+  display:inline-block;background:var(--ink);color:var(--sun);
+  font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  padding:3px 10px;border-radius:99px;margin-bottom:8px;
+}
+.cust-hdr{
+  display:flex;align-items:center;gap:10px;text-align:left;
+  background:#f4f2ff;border:2px solid var(--ink);border-radius:12px;
+  padding:8px 10px;margin-bottom:10px;min-width:0;
+}
+.cust-avatar{
+  font-size:34px;line-height:1;width:46px;height:46px;
+  display:grid;place-items:center;background:#fff;
+  border:2px solid var(--ink);border-radius:50%;flex:none;
+}
+.cust-meta{min-width:0;flex:1}
+.cust-meta b{display:block;font-size:15px}
+.cust-meta small{display:block;font-size:12px;color:var(--muted)}
+.cust-item-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+  max-width:100%;background:#fff;border:2px solid var(--ink);border-radius:14px;
+  padding:4px 10px;font-size:13px;font-weight:700;margin-bottom:10px;
+}
+
+/* Conversation Thread */
+.chat{
+  display:grid;gap:7px;text-align:left;
+  max-height:245px;overflow-y:auto;
+  padding:4px 2px;margin-bottom:12px;min-width:0;
+}
+.bubble{
+  max-width:90%;padding:8px 11px;border-radius:12px;font-size:13px;
+  border:2px solid var(--ink);line-height:1.35;overflow-wrap:break-word;
+}
+.bubble.cust{
+  background:#f4f2ff;justify-self:start;border-bottom-left-radius:3px;
+}
+.bubble.you{
+  background:#d7f9ec;justify-self:end;border-bottom-right-radius:3px;font-weight:700;
+}
+.bubble.sys{
+  background:#fff4cc;justify-self:center;text-align:center;
+  font-size:12px;font-weight:700;max-width:96%;
+}
+
+.icon{font-size:56px;line-height:1.15;margin:2px 0}
+h2{font-size:21px;line-height:1.2;margin-bottom:4px}
+.tags{margin:4px 0}
+.tag{
+  display:inline-block;border:2px solid var(--ink);border-radius:99px;
+  padding:1px 9px;margin:2px;font-size:11px;font-weight:800;background:#f4f2ff;
+}
+.tag.mint{background:#d7f9ec}
+.tag.grimy{background:#ffe8cc}
+.tag.rare-Common{background:#eef0f6}
+.tag.rare-Uncommon{background:#d8eefc}
+.tag.rare-Rare{background:#ead7ff}
+.tag.rare-Grailed{background:var(--sun)}
+.tag.hot{background:var(--sun)}
+.tag.cold{background:#d8eefc}
+
+.note{font-style:italic;color:#3d3766;margin:6px 0 10px;font-size:14px}
+.sub-banner{
+  background:#ffe4ec;border:2px solid var(--ink);border-radius:10px;
+  padding:6px 10px;font-size:12px;font-weight:800;margin-bottom:10px;
+}
+
+/* Conversation Reply Choices */
+.replies{display:grid;gap:7px;text-align:left;min-width:0}
+.reply-btn{
+  width:100%;min-width:0;text-align:left;padding:9px 12px;font-size:13px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.reply-btn span{min-width:0;overflow-wrap:break-word}
+.reply-btn small{font-size:11px;opacity:.75;font-weight:700;white-space:nowrap;flex:none}
+
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{
+  flex:1;min-width:92px;touch-action:manipulation;
+  font:700 14px/1.2 "Trebuchet MS",Verdana,sans-serif;
+  color:var(--ink);background:#fff;
+  border:2px solid var(--ink);border-radius:10px;
+  padding:10px 8px;box-shadow:0 4px 0 var(--ink);
+  cursor:pointer;transition:transform .08s,box-shadow .08s;
+}
+button:hover:enabled{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
 button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-button:disabled{opacity:.4;cursor:not-allowed}
-.go{background:var(--mint)}.mid{background:var(--sun)}
-.inv{color:#fff;display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
-.inv span{background:#ffffff1f;border-radius:6px;padding:3px 8px}
-#toast{position:fixed;left:12px;right:12px;top:12px;max-width:436px;margin:auto;background:var(--ink);color:#fff;border:2px solid var(--sun);border-radius:10px;padding:10px;text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
-#toast.on{opacity:1}
-#log{background:var(--ink);color:var(--dim);border-radius:10px;padding:10px 10px 10px 28px;height:120px;overflow-y:auto;font-size:13px}
-.bump{animation:bump .4s}
-@keyframes in{from{opacity:0;transform:translateX(24px)}}
-@keyframes bump{40%{transform:scale(1.35);color:var(--sun)}}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.42;cursor:not-allowed}
+.go{background:var(--mint)}
+.mid{background:var(--sun)}
+.sky{background:var(--sky)}
+.pink{background:var(--pink);color:#fff}
+
+/* Side Panels: Stash (Left) & Item Info (Right) */
+.panel{
+  background:var(--ink);border-radius:14px;padding:12px;
+  border:2px solid #ffffff1a;color:#fff;
+}
+.panel-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:var(--sun);margin-bottom:8px;font-weight:800;letter-spacing:.5px;
+}
+.panel-sub{font-size:11px;color:var(--dim);font-weight:600}
+
+/* Stash Items */
+.inv{display:grid;gap:8px}
+.inv-empty{font-size:12px;color:#8e87c4;text-align:center;padding:10px 4px}
+.inv-item{
+  background:#ffffff12;border-radius:10px;padding:8px 9px;font-size:13px;
+  border:1px solid #ffffff18;display:grid;gap:6px;min-width:0;
+}
+.inv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inv-info{display:flex;align-items:center;gap:7px;min-width:0}
+.inv-ico{font-size:22px;flex:none}
+.inv-meta{display:flex;flex-direction:column;min-width:0}
+.inv-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-sub{font-size:11px;color:var(--dim)}
+.inv-ctrl{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding-top:4px;border-top:1px dashed #ffffff20;
+}
+.price-edit{display:flex;align-items:center;gap:4px}
+.price-tag{
+  background:#0f0b28;border:1px solid #ffffff30;border-radius:6px;
+  padding:3px 7px;font-weight:800;font-size:12px;color:var(--sun);min-width:54px;text-align:center;
+}
+.step-btn{
+  flex:none;min-width:26px;height:26px;padding:0;font-size:13px;font-weight:900;
+  border-radius:6px;box-shadow:0 2px 0 #000;background:#fff;
+}
+.mini-btn{
+  flex:none;min-width:auto;padding:4px 8px;font-size:11px;
+  border-radius:7px;box-shadow:0 2px 0 #000;background:var(--sun);
+}
+.chance-pill{
+  font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px;
+  background:#ffffff18;color:var(--dim);
+}
+.chance-pill.fast{background:#1fbf8f33;color:#7ef5ce}
+.chance-pill.slow{background:#ff4d6d33;color:#ff9eb0}
+.inv-marks{display:flex;flex-wrap:wrap;gap:4px}
+.mark{
+  font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px;
+  border:1px solid #ffffff28;background:#ffffff14;color:#e6e2ff;
+}
+.mark.shelf{background:#4cc9f028;color:#9de8ff;border-color:#4cc9f055}
+.mark.buyer{background:#ffd23f33;color:#ffe680;border-color:#ffd23f88}
+.mark.uncheck{background:#ff9f432b;color:#ffd099;border-color:#ff9f4366}
+.mark.dirty{background:#ff4d6d2b;color:#ff9eb0;border-color:#ff4d6d66}
+.mark.clean{background:#1fbf8f2b;color:#8df7d3;border-color:#1fbf8f66}
+.mark.flaw{background:#ff4f8b2b;color:#ffb3d0;border-color:#ff4f8b66}
+
+/* Item Info Panel (Right) */
+.info-body{display:grid;gap:8px;font-size:13px}
+.info-card{
+  background:#ffffff10;border-radius:10px;padding:9px 10px;display:grid;gap:6px;
+}
+.info-title{display:flex;align-items:center;gap:8px}
+.info-title span{font-size:28px}
+.info-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.info-row b{color:#fff}
+.issues-list{
+  display:grid;gap:4px;margin-top:2px;font-size:12px;
+}
+.issue{
+  padding:4px 7px;border-radius:6px;background:#0f0b28;border-left:3px solid var(--sun);
+}
+.issue.major{border-color:var(--danger);color:#ffb3c1}
+.issue.small{border-color:var(--sun);color:#ffe89c}
+.issue.clean{border-color:var(--mint);color:#8df7d3}
+.issue.unknown{border-color:#7c76a8;color:var(--dim);font-style:italic}
+.expert-box{
+  background:#1fbf8f24;border:1px solid var(--mint);border-radius:8px;
+  padding:7px 9px;font-size:12px;color:#aefae0;
+}
+
+/* Shop Upgrades */
+.upgrades{display:grid;gap:8px;text-align:left;margin:10px 0 12px}
+.upg{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#f4f2ff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-width:0;
+}
+.upg > div{min-width:0;flex:1}
+.upg b{font-size:14px;display:block}
+.upg small{font-size:12px;color:var(--muted);display:block}
+.upg button{flex:none;min-width:72px;padding:7px 8px;font-size:13px}
+.owned-badge{
+  background:var(--mint);color:var(--ink);font-weight:800;font-size:12px;
+  padding:4px 9px;border-radius:99px;border:2px solid var(--ink);
+}
+
+/* Title & Report Card */
+.rules{
+  text-align:left;background:#f4f2ff;border:2px solid var(--ink);
+  border-radius:12px;padding:10px 12px;margin:10px 0 12px;font-size:13px;
+  display:grid;gap:6px;
+}
+.diff-row{display:flex;gap:8px;margin-bottom:10px}
+.diff-btn{font-size:13px;padding:8px 6px}
+.diff-btn.active{background:var(--sun)}
+.best-banner{
+  background:var(--ink);color:var(--sun);border-radius:8px;
+  padding:6px 10px;font-size:12px;font-weight:700;margin-bottom:10px;
+}
+.rank{
+  display:inline-grid;place-items:center;width:62px;height:62px;
+  border-radius:50%;border:3px solid var(--ink);background:var(--sun);
+  font:900 34px/1 Impact,"Arial Black",sans-serif;margin:4px auto 8px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.summary-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 14px;text-align:left;
+}
+.summary-grid div{
+  background:#f4f2ff;border:2px solid var(--ink);border-radius:8px;padding:7px 9px;font-size:12px;
+}
+.summary-grid b{display:block;font-size:15px;color:var(--ink)}
+
+/* Toast */
+#toast{
+  position:fixed;left:12px;right:12px;top:12px;max-width:466px;margin:auto;
+  background:var(--ink);color:#fff;border:2px solid var(--sun);border-radius:10px;
+  padding:10px 12px;text-align:center;font-weight:700;font-size:14px;
+  opacity:0;transform:translateY(-8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:10;box-shadow:0 6px 20px #00000055;
+}
+#toast.on{opacity:1;transform:translateY(0)}
+
+/* Modals */
+.modal-bg{
+  position:fixed;inset:0;background:#0f0b28cc;display:none;place-items:center;
+  padding:16px;z-index:20;
+}
+.modal-bg.open{display:grid}
+.modal{
+  background:#fff;border:3px solid var(--ink);border-radius:16px;
+  box-shadow:6px 6px 0 var(--ink);max-width:450px;width:100%;padding:16px;
+}
+.modal h3{margin-bottom:8px;font-size:19px}
+.modal ul{padding-left:18px;display:grid;gap:6px;font-size:13px;margin-bottom:12px}
+
+.confetti{
+  position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;
+  pointer-events:none;z-index:30;animation:fall linear forwards;
+}
+.bump{animation:bump .35s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes bump{40%{transform:scale(1.25);color:var(--sun)}}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-22px)}}
+@keyframes pulse{to{opacity:.55}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>FLIP STASH</h1>
-  <div class="stats">
-    <div>Cash<b id="cash"></b></div><div>Goal<b>$1,000</b></div>
-    <div>Day<b id="day"></b></div><div>Stash<b id="slots"></b></div>
+  <header>
+    <h1>FLIP STASH</h1>
+    <div class="hdr-btns">
+      <button class="icon-btn" id="btnSound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="btnHelp" title="How to play" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btnReset" title="New run" aria-label="New run">↺</button>
+    </div>
+  </header>
+
+  <div class="stats" id="hud">
+    <div id="cashBox">Cash<b id="cash">$100</b></div>
+    <div>Goal<b id="goalLbl">$1,000</b></div>
+    <div>Day<b id="day">1 / 7</b></div>
+    <div>Stash<b id="slots">0 / 4</b></div>
+    <div id="timerBox">Day Left<b id="timer">1:40</b></div>
   </div>
-  <p id="trend"></p>
-  <section id="stage"></section>
-  <div class="inv" id="inv"></div>
-  <ul id="log" aria-label="Activity log"></ul>
+
+  <div class="goal-wrap" id="goalWrap" aria-label="Goal progress">
+    <div class="goal-bar" id="goalBar" style="width:10%"></div>
+    <div class="goal-txt" id="goalTxt">10% to goal</div>
+  </div>
+
+  <div class="ticker" id="ticker">
+    <div id="trend"></div>
+    <div id="rumor"></div>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <section class="panel" id="stashBox">
+      <div class="panel-hdr">
+        <span>YOUR STASH</span>
+        <span class="panel-sub" id="perkSummary">No upgrades</span>
+      </div>
+      <div class="inv" id="inv"></div>
+    </section>
+
+    <section id="stage"></section>
+
+    <aside class="panel" id="infoBox">
+      <div class="panel-hdr">
+        <span>ITEM INFO</span>
+        <span class="panel-sub" id="infoSub">Counter notes</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </aside>
+  </div>
 </main>
+
 <div id="toast" role="status"></div>
+
+<div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-label="How to Play">
+  <div class="modal">
+    <h3>How to Play Flip Stash</h3>
+    <ul>
+      <li><b>100-Second Days:</b> Customers walk up to your counter. When the timer hits 0:00, no new customers can enter — finish your current customer to end the day.</li>
+      <li><b>Talk &amp; Inspect:</b> Sellers don't reveal all item flaws upfront. Checking manually takes <b>3 seconds</b>, or buy upgrades for an <b>Intake Slip</b> (reveals major flaws), <b>Diagnostic Tool</b> (instant full check), or <b>Research Guide</b> (tightens price estimates).</li>
+      <li><b>Expert Contract:</b> Sign a 7-day Expert Retainer, then pay <b>$25 per call</b> for a full appraisal. You must price &amp; sell expert-checked items at or above their appraised price!</li>
+      <li><b>Rarity &amp; Haggling:</b> Each day unlocks pricier &amp; rarer items. Haggling takes 1 second for a reply (unless they refuse and walk immediately).</li>
+      <li><b>Stash Marks &amp; Pricing:</b> Stash badges show what's on the shelf, with a buyer, unchecked, or needs cleaning. Lower prices attract buyers much faster!</li>
+    </ul>
+    <div class="btns"><button class="go" id="closeHelp">Got it!</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="resetModal" role="dialog" aria-modal="true" aria-label="Restart Run">
+  <div class="modal">
+    <h3>Restart Run?</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px">Your current progress will be cleared and you'll return to the title screen.</p>
+    <div class="btns">
+      <button id="cancelReset">Keep Playing</button>
+      <button class="pink" id="confirmReset">Restart</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const GOAL=1000, DAYS=7, SLOTS=4;
-// [icon, name, category, typical value]
-const ITEMS=[["📟","Retro pager","Tech",30],["📷","Film camera","Tech",90],["🎧","Studio headphones","Tech",120],["📱","Flip phone","Tech",45],["💻","Old laptop","Tech",240],
-["👟","Hype sneakers","Fashion",180],["🧥","Vintage denim jacket","Fashion",70],["⌚","Digital watch","Fashion",55],["👜","Designer bag","Fashion",320],
-["🃏","Holo trading card","Collectibles",150],["🧸","Limited plush","Collectibles",40],["💿","First-press vinyl","Collectibles",85],["🤖","Boxed robot toy","Collectibles",210],
-["🎮","Handheld console","Gaming",110],["🕹️","Arcade stick","Gaming",65],["👾","Sealed game cartridge","Gaming",260]];
-const CONDS=[["Mint",1.2],["Used",.9],["Needs Cleaning",.75]];
-const NOTES=["Works great. Mostly. On Tuesdays.","My partner says it goes or I go.","No lowballs. I know what I have.","Found it in grandpa's closet.","Smells faintly of 2004.","Moving out, everything must vanish."];
-const RUSH=["Need cash TODAY. Don't ask why.","Totally real. My cousin said so.","Meet behind the gas station?"];
-const BUYERS=["Is this still available?","Can you do cheaper?","Ready to buy right now!","Will you take my old blender too?","My budget is vibes. And this.","Can you deliver? I live on a mountain."];
-let s, busy=false, toastTimer;
-const $=id=>document.getElementById(id);
-const rand=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const money=n=>"$"+n.toLocaleString("en-US");
+const CATS = ["Tech","Fashion","Collectibles","Gaming"];
+const ITEMS = [
+  ["📟","Retro pager","Tech",40,"Common"],
+  ["📷","Film camera","Tech",105,"Uncommon"],
+  ["🎧","Studio headphones","Tech",140,"Uncommon"],
+  ["📱","Flip phone","Tech",55,"Common"],
+  ["💻","Old laptop","Tech",255,"Rare"],
+  ["📼","MiniDV camcorder","Tech",180,"Rare"],
+  ["👟","Hype sneakers","Fashion",195,"Rare"],
+  ["🧥","Vintage denim jacket","Fashion",80,"Common"],
+  ["⌚","Digital watch","Fashion",65,"Common"],
+  ["👜","Designer bag","Fashion",340,"Grailed"],
+  ["🕶️","Y2K sunglasses","Fashion",95,"Uncommon"],
+  ["🃏","Holo trading card","Collectibles",165,"Rare"],
+  ["🧸","Limited plush","Collectibles",50,"Common"],
+  ["💿","First-press vinyl","Collectibles",100,"Uncommon"],
+  ["🤖","Boxed robot toy","Collectibles",230,"Rare"],
+  ["🏺","Retro ceramic lamp","Collectibles",135,"Uncommon"],
+  ["🎮","Handheld console","Gaming",125,"Uncommon"],
+  ["🕹️","Arcade stick","Gaming",75,"Common"],
+  ["👾","Sealed game cart","Gaming",295,"Grailed"],
+  ["📺","Mini CRT TV","Gaming",185,"Rare"]
+];
+const RARITY_CFG = {
+  Common:   {mult:1.0, patience:3, buyerPull:1.0},
+  Uncommon: {mult:1.12, patience:2, buyerPull:1.12},
+  Rare:     {mult:1.25, patience:2, buyerPull:1.25},
+  Grailed:  {mult:1.45, patience:1, buyerPull:1.4}
+};
+const MAJOR_ISSUES = [
+  {txt:"Cracked internal component", pen:0.32},
+  {txt:"Won't power on / dead battery", pen:0.28},
+  {txt:"Water damage inside", pen:0.35},
+  {txt:"Aftermarket / replica parts", pen:0.42}
+];
+const SMALL_ISSUES = [
+  {txt:"Light surface scratches", pen:0.08},
+  {txt:"Sticky button / stiff zipper", pen:0.10},
+  {txt:"Missing original box/manual", pen:0.09},
+  {txt:"Faint musty smell", pen:0.07}
+];
+const CONDS = [
+  {name:"Mint", mult:1.18, cls:"mint", cleanable:false},
+  {name:"Used", mult:0.95, cls:"", cleanable:true, cleanCost:15},
+  {name:"Grimy", mult:0.78, cls:"grimy", cleanable:true, cleanCost:20}
+];
+const CUSTOMERS = [
+  {name:"Maya", ico:"👩🏽‍🎨", vibe:"Looking for quick cash"},
+  {name:"Devon", ico:"🧑🏾‍💻", vibe:"Knows a bit about gear"},
+  {name:"Mrs. Chen", ico:"👵🏻", vibe:"Clearing out the attic"},
+  {name:"Rico", ico:"🧔🏻‍♂️", vibe:"Always hunting a bargain"},
+  {name:"Zoe", ico:"👩🏼‍🎤", vibe:"Collector at heart"},
+  {name:"Samir", ico:"👨🏽‍🔧", vibe:"Straight to business"}
+];
+const UPGRADES = [
+  {id:"shelf", ico:"🎒", name:"Extra Shelf", desc:"+2 stash slots (4 → 6)", cost:110},
+  {id:"research", ico:"📚", name:"Research Guide", desc:"Tightens wide value estimates to current market", cost:85},
+  {id:"paper", ico:"📋", name:"Intake Slip", desc:"Customers write down major issues (small issues stay hidden)", cost:75},
+  {id:"tool", ico:"🔬", name:"Diagnostic Tool", desc:"Check button reveals ALL major & small issues", cost:130},
+  {id:"kit", ico:"🧽", name:"Restore Kit", desc:"Cleaning items is free & adds extra Mint value", cost:95},
+  {id:"expert", ico:"🕵️", name:"Expert Contract (7d)", desc:"Call an expert ($25/call) for full check & floor price", cost:140}
+];
 
-function toast(msg){$("toast").textContent=msg;$("toast").classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("on"),2600)}
-function log(msg){s.log.unshift(`Day ${s.day}: ${msg}`);s.log.length=Math.min(s.log.length,40)}
-function setCash(n){s.cash=n;const el=$("cash");el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+const EXPERT_CALL_COST = 25;
+const DAY_SECONDS = 100;
+const STORE_KEY = "flipstash_v3_stats";
+const SAVE_KEY = "flipstash_v3_save";
+const PREF_KEY = "flipstash_v3_prefs";
 
-function listing(){
-  const [icon,name,cat,base]=pick(ITEMS), rush=Math.random()<.2;
-  if(rush){const ask=Math.max(10,Math.round(base*rand(.3,.55)));
-    return {icon,name,cat,rush,cond:"No box, rush sale!",ask,value:Math.random()<.5?Math.round(ask*rand(2.5,4)):0,note:pick(RUSH)}}
-  const [cond,mult]=pick(CONDS), value=Math.round(base*mult*rand(.85,1.2));
-  return {icon,name,cat,rush,cond,value,ask:Math.round(value*rand(.5,1.05)),note:pick(NOTES)};
-}
-function newDay(){
-  const cat=pick(["Tech","Fashion","Collectibles","Gaming"]), pct=pick([-30,-20,25,40,60]);
-  s.trend={cat,pct};
-  s.list=[listing(),listing(),listing()];
-  // keep the first listing affordable so a day is never a dead end
-  for(let i=0;i<30&&s.list[0].ask>s.cash;i++)s.list[0]=listing();
-  s.i=0;s.phase="hunt";
-}
-function start(){s={cash:100,day:1,stash:[],log:[]};newDay();log("Opened shop with $100.");render()}
+let s, timerId = null, actionTimer = null, busyLabel = "", toastTimer, soundOn = true, audioCtx = null;
+try{
+  const p = JSON.parse(localStorage.getItem(PREF_KEY));
+  if(p && typeof p.soundOn === "boolean") soundOn = p.soundOn;
+}catch{}
 
-function nextListing(){if(++s.i>=s.list.length)startFlip()}
-function startFlip(){s.phase="flip";s.queue=s.stash.slice();offer()}
-function offer(){
-  const it=s.queue[0];if(!it)return;
-  const boost=it.cat===s.trend.cat?1+s.trend.pct/100:1;
-  s.offer=Math.round(it.value*boost*rand(.95,1.45));s.msg=pick(BUYERS);
+const $ = id => document.getElementById(id);
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+
+function sfx(type){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const playTone = (freq, start, dur, wave="triangle", vol=0.1) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = wave; o.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(vol, now + start);
+      g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + start); o.stop(now + start + dur);
+    };
+    if(type === "coin"){ playTone(660,0,.09); playTone(990,.07,.16); }
+    else if(type === "buy"){ playTone(440,0,.08); playTone(554,.06,.11); }
+    else if(type === "clean"){ playTone(523,0,.07,"sine"); playTone(659,.06,.07,"sine"); playTone(784,.12,.14,"sine"); }
+    else if(type === "bad"){ playTone(220,0,.12,"sawtooth",.08); playTone(160,.1,.18,"sawtooth",.08); }
+    else if(type === "click"){ playTone(360,0,.045,"sine",.06); }
+    else if(type === "win"){ [523,659,784,1046].forEach((f,i)=>playTone(f,i*.09,.22,"triangle",.12)); }
+  }catch{}
 }
-function buy(price){
-  const it=s.list[s.i];
-  if(price>s.cash||s.stash.length>=SLOTS)return;
-  setCash(s.cash-price);
-  if(it.rush&&!it.value){log(`Bought a fake ${it.name} for ${money(price)}.`);toast(`💀 Fake! That ${it.name} is worth $0.`)}
-  else{s.stash.push({...it,paid:price});log(`Bought ${it.name} for ${money(price)}.`);toast(it.rush?`💎 Hidden gem! Worth about ${money(it.value)}.`:`Stashed the ${it.name}.`)}
-  nextListing();
+
+function celebrate(){
+  const colors = ["#ffd23f","#ff4f8b","#1fbf8f","#4cc9f0","#ffffff"];
+  for(let i=0;i<36;i++){
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.style.left = Math.random()*100 + "vw";
+    el.style.background = pick(colors);
+    el.style.animationDuration = rand(1.4,2.8) + "s";
+    el.style.animationDelay = rand(0,.4) + "s";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3400);
+  }
 }
-function lowball(){
-  const it=s.list[s.i], r=Math.random();
-  if(r<.45){toast("🤝 Deal. Seller took your lowball.");buy(Math.round(it.ask*.7))}
-  else if(r<.75){it.ask=Math.round(it.ask*.85);it.countered=true;toast(`Counter offer: ${money(it.ask)}. Take it or leave it.`)}
-  else{log(`Blocked while lowballing a ${it.name}.`);toast("🚫 Blocked! The seller is not amused.");nextListing()}
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("on"), 2600);
 }
-function flip(sell){
-  const it=s.queue.shift();
-  if(sell){
-    const gain=s.offer-it.paid, tag=(gain>=0?"+":"-")+money(Math.abs(gain));
-    s.stash.splice(s.stash.indexOf(it),1);setCash(s.cash+s.offer);
-    log(`Sold ${it.name} for ${money(s.offer)} (${tag}).`);toast(`${gain>=0?"📈 Profit":"📉 Loss"} ${tag}`);
-    if(s.cash>=GOAL){s.phase="win";return}
-  }else log(`Held the ${it.name}.`);
-  offer();
+function log(){ /* logs removed */ }
+function clearActionTimer(){
+  if(actionTimer){ clearTimeout(actionTimer); actionTimer = null; }
+  busyLabel = "";
 }
-function endDay(){
-  if(s.day>=DAYS||(!s.stash.length&&s.cash<10)){s.phase="lose";return}
-  s.day++;newDay();
+function changeCash(delta){
+  s.cash += delta;
+  const el = $("cash");
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  if(delta !== 0){
+    const pop = document.createElement("span");
+    pop.className = "delta " + (delta > 0 ? "pos" : "neg");
+    pop.textContent = (delta > 0 ? "+" : "-") + money(Math.abs(delta));
+    $("cashBox").appendChild(pop);
+    setTimeout(()=>pop.remove(), 950);
+  }
 }
-function act(a){
-  if(busy)return;busy=true;setTimeout(()=>busy=false,200);
-  if(a==="buy"&&s.phase==="hunt")buy(s.list[s.i].ask);
-  else if(a==="low"&&s.phase==="hunt")lowball();
-  else if(a==="pass"&&s.phase==="hunt")nextListing();
-  else if((a==="sell"||a==="hold")&&s.phase==="flip"&&s.queue.length)flip(a==="sell");
-  else if(a==="next"&&s.phase==="flip")endDay();
-  else if(a==="again")return start();
+
+function maxSlots(){ return s.upg.shelf ? 6 : 4; }
+function hasUpg(id){ return !!s.upg[id]; }
+
+function loadRecords(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {wins:0, bestCash:0, fastestWin:null}; }
+  catch{ return {wins:0, bestCash:0, fastestWin:null}; }
+}
+function saveRecords(won){
+  const rec = loadRecords();
+  if(s.cash > rec.bestCash) rec.bestCash = s.cash;
+  if(won){
+    rec.wins++;
+    if(!rec.fastestWin || s.day < rec.fastestWin) rec.fastestWin = s.day;
+  }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(rec)); }catch{}
+}
+function saveRun(){
+  if(!s || s.phase === "title" || s.phase === "win" || s.phase === "lose"){ clearSave(); return; }
+  try{
+    const data = {...s};
+    delete data.key;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }catch{}
+}
+function loadSave(){
+  try{
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!data || !Array.isArray(data.stash) || !data.phase) return null;
+    return data;
+  }catch{ return null; }
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch{} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({soundOn})); }catch{} }
+
+function makeTrend(excludeCat){
+  const pool = excludeCat ? CATS.filter(c=>c!==excludeCat) : CATS;
+  return {cat: pick(pool), pct: pick([-20,-10,25,40,55])};
+}
+
+function itemMarketValue(it){
+  const boost = s.trend && it.cat === s.trend.cat ? 1 + s.trend.pct/100 : 1;
+  return Math.max(8, Math.round(it.value * boost));
+}
+
+function estimateText(it){
+  const mv = itemMarketValue(it);
+  if(it.expertPrice) return `Expert Floor: ${money(it.expertPrice)}+`;
+  // Wide gap by default (±45%), tightens with Research Guide (±10%)
+  const spread = hasUpg("research") ? 0.10 : 0.45;
+  const lo = Math.max(5, Math.round(mv * (1 - spread) / 5) * 5);
+  const hi = Math.max(lo + 10, Math.round(mv * (1 + spread) / 5) * 5);
+  return `${money(lo)} – ${money(hi)}`;
+}
+
+function buyChanceInfo(it){
+  const mv = itemMarketValue(it);
+  const rPull = RARITY_CFG[it.rarity].buyerPull;
+  const ratio = it.sellPrice / mv;
+  let score = (1.35 - ratio) * 90 * rPull;
+  score = Math.max(5, Math.min(95, Math.round(score)));
+  const label = score >= 68 ? "Fast" : score >= 38 ? "Steady" : "Slow";
+  const cls = score >= 68 ? "fast" : score < 38 ? "slow" : "";
+  return {score, label, cls};
+}
+
+function dayMaxBase(){
+  if(s.day <= 1) return 80;
+  if(s.day === 2) return 125;
+  if(s.day === 3) return 170;
+  if(s.day === 4) return 230;
+  return Infinity;
+}
+
+function makeSellerCustomer(){
+  const maxBase = dayMaxBase();
+  const pool = ITEMS.filter(x => x[3] <= maxBase);
+  const [icon, name, cat, base, rarity] = pick(pool.length ? pool : ITEMS);
+  const c = pick(CONDS);
+  const rCfg = RARITY_CFG[rarity];
+  const hasMajor = Math.random() < 0.42;
+  const hasSmall = Math.random() < 0.58;
+  const major = hasMajor ? pick(MAJOR_ISSUES) : null;
+  const small = hasSmall ? pick(SMALL_ISSUES) : null;
+  const flawMult = (1 - (major ? major.pen : 0)) * (1 - (small ? small.pen : 0));
+  const value = Math.max(10, Math.round(base * rCfg.mult * c.mult * flawMult * rand(.92, 1.14)));
+  const ask = Math.max(10, Math.round(base * rCfg.mult * c.mult * rand(.50, .86)));
+  const cust = pick(CUSTOMERS);
+
+  const item = {
+    id: Math.random().toString(36).slice(2),
+    icon, name, cat, base, rarity,
+    cond: c.name, condCls: c.cls, cleanable: c.cleanable, cleanCost: c.cleanCost || 0,
+    value, ask,
+    major, small,
+    knownMajor: hasUpg("paper") && major ? true : false,
+    knownSmall: false,
+    checkedClean: false,
+    manualChecks: 0,
+    expertPrice: null
+  };
+
+  const chat = [{who:"cust", text:`Hi! I'm ${cust.name}. Want to buy my ${rarity} ${name}? I'm asking ${money(ask)}.`}];
+  if(hasUpg("paper")){
+    chat.push({who:"sys", text: major ? `📋 Intake Slip: Customer listed "${major.txt}".` : `📋 Intake Slip: Customer listed no major issues.`});
+  }
+
+  return {
+    type: "seller",
+    person: cust,
+    item,
+    ask,
+    hagglesLeft: rCfg.patience,
+    haggledCount: 0,
+    chat,
+    done: false
+  };
+}
+
+function makeBuyerCustomer(){
+  if(!s.stash.length) return null;
+  // Weight toward cheaper-priced items relative to market value
+  const weighted = s.stash.map(it => ({it, info: buyChanceInfo(it)}));
+  weighted.sort((a,b) => b.info.score - a.info.score);
+  const pickPool = weighted.slice(0, Math.min(3, weighted.length));
+  const chosen = pick(pickPool);
+  const it = chosen.it;
+  const mv = itemMarketValue(it);
+  const cust = pick(CUSTOMERS);
+  const ratio = it.sellPrice / mv;
+
+  let mode = "willing";
+  let offer = it.sellPrice;
+  const chat = [];
+
+  if(ratio <= 0.95){
+    mode = "instant";
+    chat.push({who:"cust", text:`Ooh, ${it.name} for ${money(it.sellPrice)}? That's a steal! I'll take it right now.`});
+  }else if(ratio <= 1.25){
+    mode = "haggle";
+    offer = Math.max(it.expertPrice || 5, Math.round(it.sellPrice * rand(0.84, 0.94)));
+    chat.push({who:"cust", text:`I like this ${it.rarity} ${it.name}, but ${money(it.sellPrice)} is a bit steep. Would you take ${money(offer)}?`});
+  }else{
+    mode = "overpriced";
+    chat.push({who:"cust", text:`${money(it.sellPrice)} for ${it.name}? Way too pricey for me. Good luck selling it!`});
+  }
+
+  return {
+    type: "buyer",
+    person: cust,
+    itemId: it.id,
+    item: it,
+    mode,
+    offer,
+    chat,
+    done: false
+  };
+}
+
+function spawnNextCustomer(){
+  if(s.timeLeft <= 0){
+    endDay();
+    return;
+  }
+  // If player has stash items, chance a buyer comes in (higher if items are priced well!)
+  let cust = null;
+  if(s.stash.length){
+    const avgScore = s.stash.reduce((a, it) => a + buyChanceInfo(it).score, 0) / s.stash.length;
+    const buyerProb = Math.min(0.75, 0.25 + (avgScore / 150));
+    if(Math.random() < buyerProb || s.stash.length >= maxSlots()){
+      cust = makeBuyerCustomer();
+    }
+  }
+  if(!cust) cust = makeSellerCustomer();
+  s.cust = cust;
   render();
 }
-const btn=(a,label,cls="",off=false)=>`<button class="${cls}" onclick="act('${a}')" ${off?"disabled":""}>${label}</button>`;
+
+function startTimer(){
+  stopTimer();
+  timerId = setInterval(() => {
+    if(!s || s.phase !== "counter") return;
+    if($("helpModal").classList.contains("open") || $("resetModal").classList.contains("open")) return;
+    if(s.timeLeft > 0){
+      s.timeLeft--;
+      updateTimerUI();
+      if(s.timeLeft === 0){
+        toast("⏰ Time's up! Finish your current customer to close the shop.");
+        sfx("click");
+        render();
+      }
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+}
+function updateTimerUI(){
+  const t = Math.max(0, s.timeLeft || 0);
+  const m = Math.floor(t / 60), sec = String(t % 60).padStart(2, "0");
+  $("timer").textContent = `${m}:${sec}`;
+  $("timerBox").classList.toggle("urgent", t > 0 && t <= 12);
+}
+
+function setupTitle(keepSave){
+  stopTimer();
+  clearActionTimer();
+  if(!keepSave) clearSave();
+  s = {
+    phase: "title",
+    diff: "normal",
+    goal: 1000,
+    days: 7,
+    endless: false,
+    cash: 100,
+    day: 1,
+    timeLeft: DAY_SECONDS,
+    stash: [],
+    upg: {},
+    log: [],
+    cust: null,
+    stats: {flipped:0, haggled:0, cleaned:0, expertCalls:0, bestFlip:null, dayStartCash:100}
+  };
+  render();
+}
+
+function startRun(diff){
+  const isHard = diff === "hard";
+  s = {
+    phase: "counter",
+    diff: diff || "normal",
+    goal: isHard ? 1800 : 1000,
+    days: 7,
+    endless: false,
+    cash: 100,
+    day: 1,
+    timeLeft: DAY_SECONDS,
+    stash: [],
+    upg: {},
+    log: [],
+    nextTrend: makeTrend(),
+    cust: null,
+    stats: {flipped:0, haggled:0, cleaned:0, expertCalls:0, bestFlip:null, dayStartCash:100}
+  };
+  newDay();
+  log(`Opened counter with $100. Goal: ${money(s.goal)} in ${s.days} days.`);
+  sfx("coin");
+  render();
+}
+
+function resumeRun(){
+  const saved = loadSave();
+  if(!saved){ toast("No saved run found."); return; }
+  s = saved;
+  if(s.phase === "counter") startTimer();
+  sfx("click");
+  toast(`Resumed Day ${s.day}!`);
+  render();
+}
+
+function newDay(){
+  s.trend = s.nextTrend || makeTrend();
+  s.nextTrend = makeTrend(s.trend.cat);
+  s.stats.dayStartCash = s.cash;
+  s.timeLeft = DAY_SECONDS;
+  s.phase = "counter";
+  s.cust = makeSellerCustomer();
+  // Ensure first seller of day 1 is affordable
+  if(s.day === 1 && s.cust.ask > s.cash){
+    s.cust.ask = Math.min(s.cash, 65);
+    s.cust.item.ask = s.cust.ask;
+    s.cust.chat[0].text = `Hi! I'm ${s.cust.person.name}. Want to buy my ${s.cust.item.rarity} ${s.cust.item.name}? I'm asking ${money(s.cust.ask)}.`;
+  }
+  startTimer();
+}
+
+function endDay(){
+  stopTimer();
+  clearActionTimer();
+  s.cust = null;
+  s.phase = "dayend";
+  sfx("click");
+  render();
+}
+
+/* Seller Conversation Actions */
+function sellerAsk(){
+  const c = s.cust;
+  if(!c || c.type !== "seller" || c.done || busyLabel) return;
+  const it = c.item;
+  c.chat.push({who:"you", text:"Let me look this over carefully."});
+  it.manualChecks++;
+  if(hasUpg("tool")){
+    it.knownMajor = true;
+    it.knownSmall = true;
+    it.checkedClean = true;
+    c.chat.push({who:"sys", text:`🔬 Diagnostic Tool revealed all details in Item Info!`});
+    sfx("clean");
+    render();
+    return;
+  }
+  busyLabel = "Checking item (3s)...";
+  c.chat.push({who:"sys", text:`🔎 Inspecting closely... (3s)`});
+  sfx("click");
+  render();
+  actionTimer = setTimeout(() => {
+    actionTimer = null;
+    busyLabel = "";
+    if(!s || s.phase !== "counter" || s.cust !== c || c.done) return;
+    c.chat.pop();
+    if(it.major && !it.knownMajor){
+      it.knownMajor = true;
+      c.chat.push({who:"cust", text:`Okay fine, I should mention: ${it.major.txt.toLowerCase()}.`});
+      sfx("click");
+    }else if(it.small && !it.knownSmall){
+      it.knownSmall = true;
+      c.chat.push({who:"sys", text:`🔎 Manual check found a small issue: ${it.small.txt}.`});
+      sfx("click");
+    }else{
+      it.checkedClean = true;
+      c.chat.push({who:"sys", text:`🔎 Looks solid — no hidden issues found!`});
+      sfx("clean");
+    }
+    render();
+  }, 3000);
+}
+
+function sellerExpert(){
+  const c = s.cust;
+  if(!c || c.type !== "seller" || c.done || !hasUpg("expert")) return;
+  if(s.cash < EXPERT_CALL_COST){ toast(`Need ${money(EXPERT_CALL_COST)} to call the expert!`); sfx("bad"); return; }
+  changeCash(-EXPERT_CALL_COST);
+  s.stats.expertCalls++;
+  const it = c.item;
+  it.knownMajor = true;
+  it.knownSmall = true;
+  it.checkedClean = true;
+  // Expert gives a thorough resale floor based on true value
+  it.expertPrice = Math.max(10, Math.round(itemMarketValue(it) * rand(1.0, 1.12)));
+  c.chat.push({who:"you", text:"Hold on, let me have my specialist check this."});
+  c.chat.push({who:"sys", text:`🕵️ Expert appraised it at ${money(it.expertPrice)}+ (kept private from customer).`});
+  sfx("clean");
+  log(`Called expert on ${it.name} (-${money(EXPERT_CALL_COST)}), floor ${money(it.expertPrice)}.`);
+  render();
+}
+
+function sellerHaggle(){
+  const c = s.cust;
+  if(!c || c.type !== "seller" || c.done || busyLabel) return;
+  const offer = Math.max(5, Math.round(c.ask * 0.78));
+  c.chat.push({who:"you", text:`Would you take ${money(offer)} for it?`});
+  c.haggledCount++;
+  const r = Math.random();
+  // Rarity reduces patience; refusing/leaving happens immediately
+  if(c.hagglesLeft <= 0 || r > (c.item.rarity === "Grailed" ? 0.42 : c.item.rarity === "Rare" ? 0.58 : 0.72)){
+    c.done = true;
+    c.chat.push({who:"cust", text:`No way — ${c.item.rarity} items deserve respect. I'm taking my business elsewhere!`});
+    sfx("bad");
+    render();
+    return;
+  }
+  busyLabel = "Customer is thinking (1s)...";
+  c.chat.push({who:"sys", text:`💬 ${c.person.name} is thinking...`});
+  sfx("click");
+  render();
+  actionTimer = setTimeout(() => {
+    actionTimer = null;
+    busyLabel = "";
+    if(!s || s.phase !== "counter" || s.cust !== c || c.done) return;
+    c.chat.pop();
+    c.hagglesLeft--;
+    c.ask = Math.max(5, Math.round(c.ask * rand(0.80, 0.88)));
+    s.stats.haggled++;
+    c.chat.push({who:"cust", text:`Alright, I can drop it to ${money(c.ask)}. Deal?`});
+    sfx("click");
+    render();
+  }, 1000);
+}
+
+function sellerBuy(){
+  const c = s.cust;
+  if(!c || c.type !== "seller" || c.done) return;
+  if(c.ask > s.cash || s.stash.length >= maxSlots()) return;
+  changeCash(-c.ask);
+  const it = c.item;
+  it.paid = c.ask;
+  const suggested = Math.max(it.expertPrice || 10, Math.round(itemMarketValue(it) * 1.1));
+  it.sellPrice = suggested;
+  s.stash.push(it);
+  c.done = true;
+  c.chat.push({who:"you", text:`Deal! Here's ${money(c.ask)}.`});
+  c.chat.push({who:"cust", text:`Pleasure doing business with you!`});
+  sfx("buy");
+  log(`Bought ${it.name} (${it.rarity}) for ${money(c.ask)}.`);
+  toast(`Stashed ${it.name} · Set price in Stash!`);
+  render();
+}
+
+function sellerPass(){
+  const c = s.cust;
+  if(!c || c.done) return;
+  c.done = true;
+  c.chat.push({who:"you", text:`I'll have to pass on this one.`});
+  c.chat.push({who:"cust", text:`Alright, catch you later.`});
+  sfx("click");
+  render();
+}
+
+/* Buyer Conversation Actions */
+function buyerDecision(action){
+  const c = s.cust;
+  if(!c || c.type !== "buyer" || c.done) return;
+  const it = s.stash.find(x => x.id === c.itemId);
+  if(!it){ c.done = true; render(); return; }
+
+  if(action === "accept"){
+    const salePrice = c.mode === "haggle" ? c.offer : it.sellPrice;
+    if(it.expertPrice && salePrice < it.expertPrice){
+      toast(`Must sell at or above expert price (${money(it.expertPrice)})!`);
+      sfx("bad");
+      return;
+    }
+    completeStashSale(it, salePrice, c);
+  }else if(action === "firm"){
+    c.chat.push({who:"you", text:`I'm firm at ${money(it.sellPrice)} for this ${it.rarity} piece.`});
+    const r = Math.random();
+    if(r < (it.rarity === "Grailed" || it.rarity === "Rare" ? 0.65 : 0.45)){
+      completeStashSale(it, it.sellPrice, c);
+    }else{
+      c.done = true;
+      c.chat.push({who:"cust", text:`Too rich for me. Maybe next time!`});
+      sfx("bad");
+    }
+  }else{
+    c.done = true;
+    c.chat.push({who:"you", text:`No deal right now, sorry!`});
+    sfx("click");
+  }
+  render();
+}
+
+function completeStashSale(it, price, c){
+  const idx = s.stash.indexOf(it);
+  if(idx >= 0) s.stash.splice(idx, 1);
+  changeCash(price);
+  const gain = price - it.paid;
+  const tag = (gain >= 0 ? "+" : "-") + money(Math.abs(gain));
+  s.stats.flipped++;
+  if(!s.stats.bestFlip || gain > s.stats.bestFlip.gain){
+    s.stats.bestFlip = {name: it.name, icon: it.icon, gain};
+  }
+  c.done = true;
+  c.chat.push({who:"you", text:`Sold! Enjoy your ${it.name}.`});
+  c.chat.push({who:"cust", text:`Awesome, thanks!`});
+  log(`Sold ${it.name} to ${c.person.name} for ${money(price)} (${tag}).`);
+  toast(`📈 Sold ${it.name} for ${money(price)} (${tag})`);
+  sfx(gain >= 0 ? "coin" : "bad");
+  if(!s.endless && s.cash >= s.goal){
+    stopTimer();
+    s.phase = "win";
+    saveRecords(true);
+    clearSave();
+    sfx("win");
+    celebrate();
+  }
+}
+
+/* Stash Price & Cleaning */
+function adjustPrice(id, delta){
+  const it = s.stash.find(x => x.id === id);
+  if(!it) return;
+  const minP = it.expertPrice || 5;
+  const next = Math.max(minP, it.sellPrice + delta);
+  if(next === it.sellPrice && delta < 0 && it.expertPrice){
+    toast(`Expert floor: cannot price below ${money(it.expertPrice)}!`);
+    sfx("bad");
+    return;
+  }
+  it.sellPrice = next;
+  sfx("click");
+  render();
+}
+
+function cleanItem(id){
+  const it = s.stash.find(x => x.id === id);
+  if(!it || !it.cleanable) return;
+  const cost = hasUpg("kit") ? 0 : it.cleanCost;
+  if(cost > s.cash){ toast(`Need ${money(cost)} to clean.`); sfx("bad"); return; }
+  if(cost) changeCash(-cost);
+  const mult = hasUpg("kit") ? 1.32 : 1.20;
+  it.value = Math.round(it.value * mult);
+  it.cond = "Mint ✨";
+  it.condCls = "mint";
+  it.cleanable = false;
+  it.paid += cost;
+  if(it.sellPrice < itemMarketValue(it)) it.sellPrice = Math.round(itemMarketValue(it) * 1.05);
+  s.stats.cleaned++;
+  sfx("clean");
+  log(`Restored ${it.name} to Mint.`);
+  toast(`✨ Restored ${it.name} to Mint!`);
+  render();
+}
+
+function buyUpgrade(id){
+  const u = UPGRADES.find(x => x.id === id);
+  if(!u || s.upg[id] || u.cost > s.cash) return;
+  changeCash(-u.cost);
+  s.upg[id] = true;
+  sfx("clean");
+  log(`Bought upgrade: ${u.name} (${money(u.cost)}).`);
+  toast(`⭐ Unlocked ${u.name}!`);
+  render();
+}
+
+function advanceDay(){
+  if(!s.endless && s.day >= s.days){
+    s.phase = "lose";
+    saveRecords(false);
+    clearSave();
+    sfx("bad");
+    render();
+    return;
+  }
+  s.day++;
+  newDay();
+  sfx("click");
+  render();
+}
+
+function continueEndless(){
+  s.endless = true;
+  s.day++;
+  newDay();
+  toast("♾️ Endless Mode! See how rich you can get.");
+  sfx("coin");
+  render();
+}
+
+function getRank(){
+  if(s.phase === "lose") return s.cash >= s.goal*0.75 ? "C" : "D";
+  if(s.day <= 4 || s.cash >= s.goal*1.4) return "S";
+  if(s.day <= 5 || s.cash >= s.goal*1.15) return "A";
+  return "B";
+}
+
+function renderInfoPanel(){
+  if(s.phase !== "counter" || !s.cust){
+    $("infoSub").textContent = "Counter closed";
+    $("infoBody").innerHTML = `<div class="inv-empty">Item details &amp; inspection notes appear here when a customer is at your counter.</div>`;
+    return;
+  }
+  const c = s.cust;
+  const it = c.item;
+  $("infoSub").textContent = c.type === "seller" ? "Seller's item" : "Your stash item";
+
+  const issues = [];
+  if(it.knownMajor && it.major) issues.push(`<div class="issue major">⚠️ Major: ${it.major.txt}</div>`);
+  else if(!it.knownMajor && !it.checkedClean && c.type === "seller") issues.push(`<div class="issue unknown">❓ Major issues: Unknown (check or use Intake Slip)</div>`);
+
+  if(it.knownSmall && it.small) issues.push(`<div class="issue small">🔸 Small: ${it.small.txt}</div>`);
+  else if(!it.knownSmall && !it.checkedClean && c.type === "seller") issues.push(`<div class="issue unknown">❓ Small issues: Unknown (use check / Tool)</div>`);
+
+  if(!issues.length) issues.push(`<div class="issue clean">✅ No known flaws</div>`);
+
+  $("infoBody").innerHTML = `
+    <div class="info-card">
+      <div class="info-title">
+        <span>${it.icon}</span>
+        <div>
+          <b>${it.name}</b>
+          <div style="font-size:11px;color:var(--dim)">${it.cat} · ${it.rarity} · ${it.cond}</div>
+        </div>
+      </div>
+      <div class="info-row"><span>Market Est.:</span><b>${estimateText(it)}</b></div>
+      ${c.type === "seller"
+        ? `<div class="info-row"><span>Seller Asking:</span><b>${money(c.ask)}</b></div>`
+        : `<div class="info-row"><span>Your Price:</span><b>${money(it.sellPrice)}</b></div>`}
+      <div class="issues-list">${issues.join("")}</div>
+      ${it.expertPrice ? `<div class="expert-box">🕵️ <b>Expert Floor:</b> Must sell for <b>${money(it.expertPrice)}+</b> (hidden from customer)</div>` : ""}
+    </div>`;
+}
+
 function view(){
-  if(s.phase==="win"||s.phase==="lose"){const w=s.phase==="win";
-    return `<div class="icon">${w?"🏆":"📦"}</div><h2>${w?"You flipped it!":"Shop closed"}</h2><p class="note">${w?`${money(s.cash)} by day ${s.day}.`:`You finished with ${money(s.cash)}, ${money(GOAL-s.cash)} short.`}</p><div class="btns">${btn("again","Play Again","go")}</div>`}
-  if(s.phase==="hunt"){const it=s.list[s.i], full=s.stash.length>=SLOTS, low=Math.round(it.ask*.7);
-    return `<small>Listing ${s.i+1} of 3</small><div class="icon">${it.icon}</div><h2>${it.name}</h2><span class="tag">${it.cat}</span><span class="tag ${it.rush?"rush":""}">${it.cond}</span><div class="price">${money(it.ask)}</div><p class="note">"${it.note}"</p>${full?"<p>Stash is full. Pass to start selling.</p>":""}<div class="btns">${btn("buy","Buy","go",full||it.ask>s.cash)}${btn("low",`Lowball ${money(low)}`,"mid",full||it.countered||low>s.cash)}${btn("pass","Pass")}</div>`}
-  const it=s.queue[0], last=s.day===DAYS;
-  if(!it)return `<div class="icon">🌙</div><h2>Day ${s.day} done</h2><p class="note">${s.stash.length?`${s.stash.length} item(s) still in your stash.`:"Your stash is empty."}</p><div class="btns">${btn("next",last?"See results":"Next day","go")}</div>`;
-  const gain=s.offer-it.paid;
-  return `<small>Buyer offer, you paid ${money(it.paid)}</small><div class="icon">${it.icon}</div><h2>${it.name}</h2><p class="note">💬 "${s.msg}"</p><div class="price">${money(s.offer)}</div><span class="tag">${gain>=0?"Profit +":"Loss -"}${money(Math.abs(gain))}</span>${last?"<p>Last day: unsold items count for nothing.</p>":""}<div class="btns">${btn("sell","Accept","go")}${btn("hold","Hold","mid")}</div>`;
+  if(s.phase === "title"){
+    const rec = loadRecords();
+    const saved = loadSave();
+    const recTxt = rec.wins || rec.bestCash
+      ? `🏆 Wins: ${rec.wins} · Best Cash: ${money(rec.bestCash)}${rec.fastestWin ? ` · Fastest Win: Day ${rec.fastestWin}` : ""}`
+      : "No completed runs yet — open your counter!";
+    return `
+      <div class="icon">🏪</div>
+      <h2>Welcome to Flip Stash</h2>
+      <p class="note">Run a 100-second-a-day pawn counter. Talk to customers, uncover hidden flaws, and price your stash to sell!</p>
+      <div class="best-banner">${recTxt}</div>
+      <div class="rules">
+        <div>⏱️ <b>100-Second Days:</b> Finish your current customer when time runs out.</div>
+        <div>💬 <b>Real Conversations:</b> Inspect items, haggle carefully (rare items lose patience fast!), or call your Expert.</div>
+        <div>🏷️ <b>Smart Stash Pricing:</b> No instant sell — price items right so buyers grab them fast.</div>
+      </div>
+      <div class="diff-row">
+        <button class="diff-btn ${s.diff==="normal"?"active":""}" onclick="s.diff='normal';render()">Normal<br><small>$1,000 in 7 days</small></button>
+        <button class="diff-btn ${s.diff==="hard"?"active":""}" onclick="s.diff='hard';render()">Hustler<br><small>$1,800 in 7 days</small></button>
+      </div>
+      <div class="btns">
+        ${saved ? `<button class="mid" onclick="resumeRun()">Resume Day ${saved.day}</button>` : ""}
+        <button class="go" onclick="startRun(s.diff)">${saved ? "New Run" : "Open Shop"}</button>
+      </div>`;
+  }
+
+  if(s.phase === "win" || s.phase === "lose"){
+    const w = s.phase === "win";
+    const net = s.cash - 100;
+    const bf = s.stats.bestFlip
+      ? `${s.stats.bestFlip.icon} ${s.stats.bestFlip.name} (${s.stats.bestFlip.gain>=0?"+":"-"}${money(Math.abs(s.stats.bestFlip.gain))})`
+      : "None";
+    return `
+      <span class="phase-pill">${w ? "Goal Reached!" : "Shop Closed"}</span>
+      <div class="rank">${getRank()}</div>
+      <h2>${w ? "You Flipped It!" : "Out of Time"}</h2>
+      <p class="note">${w ? `Hit ${money(s.cash)} on Day ${s.day}!` : `Finished with ${money(s.cash)} (${money(Math.max(0, s.goal - s.cash))} short).`}</p>
+      <div class="summary-grid">
+        <div>Final Cash (Net)<b>${money(s.cash)} (${net>=0?"+":"-"}${money(Math.abs(net))})</b></div>
+        <div>Items Flipped<b>${s.stats.flipped}</b></div>
+        <div>Best Flip<b>${bf}</b></div>
+        <div>Deals Haggled<b>${s.stats.haggled}</b></div>
+        <div>Restored / Experts<b>${s.stats.cleaned} / ${s.stats.expertCalls}</b></div>
+        <div>Upgrades Owned<b>${UPGRADES.filter(u=>hasUpg(u.id)).length}</b></div>
+      </div>
+      <div class="btns">
+        ${w ? `<button class="mid" onclick="continueEndless()">Continue Endless</button>` : ""}
+        <button class="go" onclick="setupTitle(false)">Play Again</button>
+      </div>`;
+  }
+
+  if(s.phase === "counter"){
+    const c = s.cust;
+    const it = c.item;
+    const timeUp = s.timeLeft <= 0;
+    const full = s.stash.length >= maxSlots();
+
+    let repliesHtml = "";
+    if(c.done){
+      repliesHtml = `
+        <div class="btns">
+          ${timeUp
+            ? `<button class="go" onclick="endDay()">Close Shop for Day ${s.day} →</button>`
+            : `<button class="go" onclick="spawnNextCustomer()">Call Next Customer →</button>`}
+        </div>`;
+    }else if(c.type === "seller"){
+      const haggleOffer = Math.max(5, Math.round(c.ask * 0.78));
+      const toolLabel = hasUpg("tool") ? "🔬 Use Diagnostic Tool" : "🔎 Check item manually (3s)";
+      const allKnown = it.checkedClean || (it.knownMajor && it.knownSmall);
+      const locked = !!busyLabel;
+      repliesHtml = `
+        ${busyLabel ? `<div class="sub-banner">⏳ ${busyLabel}</div>` : ""}
+        <div class="replies">
+          ${!allKnown ? `<button class="reply-btn sky" onclick="sellerAsk()" ${locked ? "disabled" : ""}><span>"${toolLabel}"</span><small>Inspect</small></button>` : ""}
+          ${hasUpg("expert") && !it.expertPrice ? `<button class="reply-btn sky" onclick="sellerExpert()" ${locked || s.cash < EXPERT_CALL_COST ? "disabled" : ""}><span>"Let me call my expert."</span><small>${money(EXPERT_CALL_COST)}</small></button>` : ""}
+          <button class="reply-btn mid" onclick="sellerHaggle()" ${locked || full ? "disabled" : ""}><span>"Can you do ${money(haggleOffer)}?"</span><small>Haggle (${c.hagglesLeft} left)</small></button>
+          <button class="reply-btn go" onclick="sellerBuy()" ${locked || full || c.ask > s.cash ? "disabled" : ""}><span>"Deal, I'll buy it for ${money(c.ask)}."</span><small>${full ? "Stash Full" : "Buy"}</small></button>
+          <button class="reply-btn" onclick="sellerPass()" ${locked ? "disabled" : ""}><span>"No thanks, I'll pass."</span><small>Pass</small></button>
+        </div>`;
+    }else{
+      const canAccept = !(it.expertPrice && (c.mode === "haggle" ? c.offer : it.sellPrice) < it.expertPrice);
+      if(c.mode === "instant"){
+        repliesHtml = `
+          <div class="replies">
+            <button class="reply-btn go" onclick="buyerDecision('accept')" ${!canAccept ? "disabled" : ""}><span>"Sold! Enjoy it."</span><small>+${money(it.sellPrice)}</small></button>
+            <button class="reply-btn" onclick="buyerDecision('pass')"><span>"Actually, not selling right now."</span><small>Decline</small></button>
+          </div>`;
+      }else if(c.mode === "haggle"){
+        repliesHtml = `
+          <div class="replies">
+            <button class="reply-btn go" onclick="buyerDecision('accept')" ${!canAccept ? "disabled" : ""}><span>"Alright, ${money(c.offer)} works."</span><small>+${money(c.offer)}</small></button>
+            <button class="reply-btn mid" onclick="buyerDecision('firm')"><span>"Firm at ${money(it.sellPrice)}."</span><small>Hold Price</small></button>
+            <button class="reply-btn" onclick="buyerDecision('pass')"><span>"No deal."</span><small>Decline</small></button>
+          </div>`;
+      }else{
+        repliesHtml = `
+          <div class="replies">
+            <button class="reply-btn" onclick="buyerDecision('pass')"><span>"Fair enough — I'll adjust my price."</span><small>Dismiss</small></button>
+          </div>`;
+      }
+    }
+
+    return `
+      <span class="phase-pill">Counter · Day ${s.day} · ${c.type === "seller" ? "Seller" : "Buyer"}</span>
+      ${timeUp ? `<div class="sub-banner">⏰ Time's up! Finish this customer to close for the day.</div>` : ""}
+      <div class="cust-hdr">
+        <div class="cust-avatar">${c.person.ico}</div>
+        <div class="cust-meta">
+          <b>${c.person.name}</b>
+          <small>${c.person.vibe}</small>
+        </div>
+        <span class="tag rare-${it.rarity}">${it.rarity}</span>
+      </div>
+      <div class="cust-item-chip">${it.icon} ${it.name} · ${c.type === "seller" ? `Ask ${money(c.ask)}` : `Listed ${money(it.sellPrice)}`}</div>
+      <div class="chat" id="chatBox">
+        ${c.chat.map(m => `<div class="bubble ${m.who}">${m.text}</div>`).join("")}
+      </div>
+      ${repliesHtml}`;
+  }
+
+  // Day End & Upgrade Shop
+  const dayNet = s.cash - s.stats.dayStartCash;
+  const last = !s.endless && s.day >= s.days;
+  const upgHtml = !last ? `
+    <div class="upgrades">
+      ${UPGRADES.map(u => `
+        <div class="upg">
+          <div><b>${u.ico} ${u.name}</b><small>${u.desc}</small></div>
+          ${hasUpg(u.id)
+            ? `<span class="owned-badge">Owned</span>`
+            : `<button class="mid" onclick="buyUpgrade('${u.id}')" ${u.cost > s.cash ? "disabled" : ""}>${money(u.cost)}</button>`}
+        </div>
+      `).join("")}
+    </div>` : "";
+  return `
+    <span class="phase-pill">End of Day ${s.day}</span>
+    <div class="icon">${last ? "🏁" : "🌙"}</div>
+    <h2>Day ${s.day} Complete</h2>
+    <p class="note">Today's cash change: <b>${dayNet>=0?"+":"-"}${money(Math.abs(dayNet))}</b> · ${s.stash.length} item(s) in stash.</p>
+    ${upgHtml}
+    <div class="btns">
+      <button class="go" onclick="advanceDay()">${last ? "See Final Results" : `Start Day ${s.day + 1} →`}</button>
+    </div>`;
 }
+
 function render(){
-  $("cash").textContent=money(s.cash);$("day").textContent=`${s.day} of ${DAYS}`;$("slots").textContent=`${s.stash.length}/${SLOTS}`;
-  const {cat,pct}=s.trend;
-  $("trend").textContent=`${pct>0?"🔥":"🧊"} ${cat} ${pct>0?"value +":"cooling off "}${pct}% today`;
-  // animate only when the card changes
-  const key=[s.day,s.phase,s.i,s.queue&&s.queue.length].join();
-  $("stage").innerHTML=`<div class="card" ${key===s.key?'style="animation:none"':""}>${view()}</div>`;s.key=key;
-  $("inv").innerHTML=s.stash.map(i=>`<span>${i.icon} ${i.name}, paid ${money(i.paid)}</span>`).join("");
-  $("log").innerHTML=s.log.map(l=>`<li>${l}</li>`).join("");
+  const playing = s.phase !== "title";
+  $("hud").style.display = playing ? "grid" : "none";
+  $("goalWrap").style.display = playing ? "block" : "none";
+  $("ticker").style.display = playing && s.phase !== "win" && s.phase !== "lose" ? "grid" : "none";
+  $("stashBox").style.display = playing ? "block" : "none";
+  $("infoBox").style.display = playing ? "block" : "none";
+  $("workspace").classList.toggle("playing", playing);
+
+  if(playing){
+    $("cash").textContent = money(s.cash);
+    $("goalLbl").textContent = s.endless ? "Endless" : money(s.goal);
+    $("day").textContent = s.endless ? `Day ${s.day}` : `${s.day} / ${s.days}`;
+    $("slots").textContent = `${s.stash.length} / ${maxSlots()}`;
+    updateTimerUI();
+
+    const pct = s.endless ? 100 : Math.min(100, Math.max(0, Math.round((s.cash / s.goal) * 100)));
+    $("goalBar").style.width = pct + "%";
+    $("goalTxt").textContent = s.endless ? `Endless Mode · ${money(s.cash)}` : `${pct}% of ${money(s.goal)} goal`;
+
+    if(s.trend){
+      const {cat, pct: tp} = s.trend;
+      $("trend").innerHTML = `<span>${tp>0?"🔥":"🧊"} <b>${cat}</b> ${tp>0?"value +":"cooling "}${tp}% today</span>`;
+    }
+    if(s.nextTrend){
+      const nt = s.nextTrend;
+      $("rumor").innerHTML = `<span>🔮 Tomorrow's rumor: <b>${nt.cat}</b> looks ${nt.pct>0?"hot (+)" : "cold (-)"}</span>`;
+    }
+
+    const owned = UPGRADES.filter(u => hasUpg(u.id)).map(u => u.ico).join(" ");
+    $("perkSummary").textContent = owned || "No upgrades";
+
+    if(!s.stash.length){
+      $("inv").innerHTML = `<div class="inv-empty">Stash is empty. Buy from sellers at the counter!</div>`;
+    }else{
+      $("inv").innerHTML = s.stash.map(it => {
+        const cleanCost = hasUpg("kit") ? 0 : it.cleanCost;
+        const ch = buyChanceInfo(it);
+        const withBuyer = s.phase === "counter" && s.cust && s.cust.type === "buyer" && s.cust.itemId === it.id && !s.cust.done;
+        const isChecked = it.checkedClean || (it.knownMajor && it.knownSmall);
+        const hasKnownFlaw = (it.knownMajor && it.major) || (it.knownSmall && it.small);
+        const marks = [
+          withBuyer ? `<span class="mark buyer">🛒 With Buyer</span>` : `<span class="mark shelf">🏷️ On Shelf</span>`,
+          !isChecked ? `<span class="mark uncheck">❓ Unchecked</span>` : (hasKnownFlaw ? `<span class="mark flaw">⚠️ Has Flaw</span>` : `<span class="mark clean">✅ Checked</span>`),
+          it.cleanable ? `<span class="mark dirty">🧽 Needs Clean</span>` : ``
+        ].filter(Boolean).join("");
+        return `
+          <div class="inv-item">
+            <div class="inv-top">
+              <div class="inv-info">
+                <span class="inv-ico">${it.icon}</span>
+                <div class="inv-meta">
+                  <span class="inv-name">${it.name}</span>
+                  <span class="inv-sub">${it.rarity} · ${it.cond} · Paid ${money(it.paid)}</span>
+                </div>
+              </div>
+              <span class="chance-pill ${ch.cls}" title="Buyer interest">${ch.label} (${ch.score}%)</span>
+            </div>
+            <div class="inv-marks">${marks}</div>
+            <div class="inv-ctrl">
+              <div class="price-edit">
+                <button class="step-btn" onclick="adjustPrice('${it.id}', -10)">-</button>
+                <span class="price-tag">${money(it.sellPrice)}</span>
+                <button class="step-btn" onclick="adjustPrice('${it.id}', 10)">+</button>
+              </div>
+              ${it.cleanable ? `<button class="mini-btn" onclick="cleanItem('${it.id}')" ${cleanCost > s.cash ? "disabled" : ""}>🧽 ${cleanCost ? money(cleanCost) : "Free"}</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    renderInfoPanel();
+  }
+
+  const key = [s.phase, s.day, s.cust && s.cust.person.name, s.cust && s.cust.done].join();
+  $("stage").innerHTML = `<div class="card" ${key === s.key ? 'style="animation:none"' : ""}>${view()}</div>`;
+  s.key = key;
+  const chatBox = $("chatBox");
+  if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+  saveRun();
 }
-start();
+
+$("btnSound").textContent = soundOn ? "🔊" : "🔇";
+$("btnSound").onclick = () => {
+  soundOn = !soundOn;
+  $("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  savePrefs();
+  if(soundOn) sfx("click");
+};
+$("btnHelp").onclick = () => { $("helpModal").classList.add("open"); sfx("click"); };
+$("closeHelp").onclick = () => { $("helpModal").classList.remove("open"); sfx("click"); };
+$("helpModal").onclick = e => { if(e.target === $("helpModal")) $("helpModal").classList.remove("open"); };
+$("btnReset").onclick = () => {
+  if(s.phase === "title"){ sfx("click"); return; }
+  $("resetModal").classList.add("open");
+  sfx("click");
+};
+$("cancelReset").onclick = () => { $("resetModal").classList.remove("open"); sfx("click"); };
+$("confirmReset").onclick = () => {
+  $("resetModal").classList.remove("open");
+  setupTitle(false);
+  sfx("click");
+};
+$("resetModal").onclick = e => { if(e.target === $("resetModal")) $("resetModal").classList.remove("open"); };
+
+setupTitle(true);
 </script>
 </body>
 </html>
