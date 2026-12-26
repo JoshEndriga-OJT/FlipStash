@@ -534,7 +534,7 @@ const STORE_KEY = "flipstash_v3_stats";
 const SAVE_KEY = "flipstash_v3_save";
 const PREF_KEY = "flipstash_v3_prefs";
 
-let s, timerId = null, actionTimer = null, busyLabel = "", toastTimer, soundOn = true, audioCtx = null;
+let s, timerId = null, actionTimer = null, actionTicker = null, actionEndsAt = 0, busyLabel = "", toastTimer, soundOn = true, audioCtx = null;
 try{
   const p = JSON.parse(localStorage.getItem(PREF_KEY));
   if(p && typeof p.soundOn === "boolean") soundOn = p.soundOn;
@@ -592,7 +592,21 @@ function toast(msg){
 function log(){ /* logs removed */ }
 function clearActionTimer(){
   if(actionTimer){ clearTimeout(actionTimer); actionTimer = null; }
+  if(actionTicker){ clearInterval(actionTicker); actionTicker = null; }
+  actionEndsAt = 0;
   busyLabel = "";
+}
+function startActionCountdown(label, seconds){
+  if(actionTicker) clearInterval(actionTicker);
+  actionEndsAt = Date.now() + seconds * 1000;
+  const update = () => {
+    const left = Math.max(0, (actionEndsAt - Date.now()) / 1000);
+    busyLabel = `${label} (${left.toFixed(1)}s)...`;
+    render();
+    if(left <= 0){ clearInterval(actionTicker); actionTicker = null; }
+  };
+  update();
+  actionTicker = setInterval(update, 100);
 }
 function changeCash(delta){
   s.cash += delta;
@@ -913,15 +927,17 @@ function sellerAsk(){
     render();
     return;
   }
-  busyLabel = "Checking item (3s)...";
-  c.chat.push({who:"sys", text:`🔎 Inspecting closely... (3s)`});
+  startActionCountdown("Checking item", 3);
+
   sfx("click");
   render();
   actionTimer = setTimeout(() => {
     actionTimer = null;
+    if(actionTicker){ clearInterval(actionTicker); actionTicker = null; }
+    actionEndsAt = 0;
     busyLabel = "";
     if(!s || s.phase !== "counter" || s.cust !== c || c.done) return;
-    c.chat.pop();
+
     if(it.major && !it.knownMajor){
       it.knownMajor = true;
       c.chat.push({who:"cust", text:`Okay fine, I should mention: ${it.major.txt.toLowerCase()}.`});
@@ -973,15 +989,17 @@ function sellerHaggle(){
     render();
     return;
   }
-  busyLabel = "Customer is thinking (1s)...";
-  c.chat.push({who:"sys", text:`💬 ${c.person.name} is thinking...`});
+  startActionCountdown("Customer is thinking", 1);
+
   sfx("click");
   render();
   actionTimer = setTimeout(() => {
     actionTimer = null;
+    if(actionTicker){ clearInterval(actionTicker); actionTicker = null; }
+    actionEndsAt = 0;
     busyLabel = "";
     if(!s || s.phase !== "counter" || s.cust !== c || c.done) return;
-    c.chat.pop();
+
     c.hagglesLeft--;
     c.ask = Math.max(5, Math.round(c.ask * rand(0.80, 0.88)));
     s.stats.haggled++;
