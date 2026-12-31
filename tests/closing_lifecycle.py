@@ -30,7 +30,7 @@ with sync_playwright() as p:
   page.get_by_role('button',name="No thanks, I'll pass.",exact=False).click()
   page.wait_for_function('s.cust===null')
   assert page.evaluate("s.visitors.length===1&&s.visitors[0].state==='leaving'&&s.phase==='counter'")
-  z=page.evaluate('s.visitors[0].z');page.wait_for_timeout(500)
+  z=page.evaluate('s.visitors[0].z');page.wait_for_timeout(1200) # turn around, then walk
   assert page.evaluate('s.visitors[0].z')>z
   cash=page.evaluate('s.cash');page.evaluate("sellerBuy();buyerDecision('accept')")
   assert page.evaluate('s.cash')==cash

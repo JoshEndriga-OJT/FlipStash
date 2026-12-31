@@ -69,7 +69,7 @@ with sync_playwright() as p:
   page.reload();page.get_by_role('button',name='Resume Day',exact=False).click()
   assert page.evaluate('eligibleStock().length===1')
   remaining=page.evaluate('s.timeLeft');page.wait_for_timeout(1200)
-  assert page.evaluate('s.timeLeft')<remaining
+  assert page.evaluate('s.timeLeft')==remaining, 'No conversation yet on the new day'
   page.evaluate('stopTimer();s.timeLeft=0;for(let i=0;i<100;i++)stepVisitors(.1)')
   assert page.evaluate("s.phase==='dayend'")
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

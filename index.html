@@ -581,7 +581,7 @@ button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
   <div class="modal">
     <h3>How to Play Flip Stash</h3>
     <ul>
-      <li><b>100-Second Days:</b> Customers walk up to your counter. When the timer hits 0:00, no new customers can enter — finish your current customer to end the day.</li>
+      <li><b>100-Second Days:</b> The clock starts when your first customer speaks at the counter, then keeps running between customers. When the timer hits 0:00, no new customers can enter — finish your current customer to end the day.</li>
       <li><b>Talk &amp; Inspect:</b> Sellers don't reveal all item flaws upfront. Checking manually takes <b>3 seconds</b>, or buy upgrades for an <b>Intake Slip</b> (reveals major flaws), <b>Diagnostic Tool</b> (3-second research check), or <b>Research Guide</b> (tightens price estimates).</li>
       <li><b>Expert Contract:</b> Sign a 7-day Expert Retainer, then pay <b>$25 per call</b> for a full appraisal. You must price &amp; sell expert-checked items at or above their appraised price!</li>
       <li><b>Rarity &amp; Haggling:</b> Each day unlocks pricier &amp; rarer items. Haggling takes 1 second for a reply (unless they refuse and walk immediately).</li>
@@ -932,6 +932,10 @@ function makeBuyerCustomer(){
 const SHOP_DOOR={x:0,entryZ:12.3,exitZ:12.8};
 // Saved simulation time advances only while this shop is visible and unpaused.
 function eligibleStock(){return s.stash.filter(it=>(it.acquisitionDay??0)<s.day);}
+// Two open racks, one real item per shelf; the upgrade unlocks the top tier.
+function rackLayout(){
+ return Array.from({length:maxSlots()},(_,i)=>({x:i%2?3:-3,y:.65+Math.floor(i/2)*.9,z:8,item:s.stash[i]||null}));
+}
 function trafficProfile(){
  const stock=eligibleStock(), interest=stock.length?stock.reduce((n,it)=>n+buyChanceInfo(it).score,0)/stock.length/100:0;
  return {interval:13-7*interest,buyerChance:stock.length?.25+.55*interest:0};
@@ -960,6 +964,16 @@ function beginClosing(){
  for(const v of s.visitors)if(!s.cust||v.id!==s.activeVisitor)v.state='leaving';
  if(changed)render();
 }
+function turnVisitor(v,target,dt){
+ if(!Number.isFinite(v.heading))v.heading=target;
+ const delta=Math.atan2(Math.sin(target-v.heading),Math.cos(target-v.heading));
+ const limit=matchMedia('(prefers-reduced-motion: reduce)').matches?Math.PI:3.6*Math.min(dt,.1);
+ v.heading+=Math.max(-limit,Math.min(limit,delta));
+ return Math.abs(Math.atan2(Math.sin(target-v.heading),Math.cos(target-v.heading)));
+}
+function visitorFacing(v){
+ return -v.x*Math.sin(v.heading||0)+(v.z+3.4)*Math.cos(v.heading||0)>0?'front':'back';
+}
 function stepVisitors(dt){
  if(!s||s.phase!=='counter'||document.hidden||$('helpModal').classList.contains('open')||$('resetModal').classList.contains('open'))return;
  ensureShopQueue();s.shopElapsed+=dt;
@@ -981,7 +995,10 @@ function stepVisitors(dt){
    else if(!s.activeVisitor||s.activeVisitor===v.id){s.activeVisitor=v.id;tx=0;tz=2;}
    else {tx=1.6;tz=5;}
   }else if(v.state==='leaving'){tx=SHOP_DOOR.x;tz=SHOP_DOOR.exitZ;}
-  const dist=Math.hypot(tx-v.x,tz-v.z),step=Math.min(dist,dt*2.1);
+  const dist=Math.hypot(tx-v.x,tz-v.z);
+  const target=dist>.001?Math.atan2(tx-v.x,v.z-tz):v.state==='browsing'?Math.atan2(-3-v.x,v.z-8):0;
+  const turning=turnVisitor(v,target,dt);
+  const step=turning>.6?0:Math.min(dist,dt*2.1);
   v.moving=step>.00001;
   if(dist){v.x+=(tx-v.x)*step/dist;v.z+=(tz-v.z)*step/dist;}
   if(v.state==='entering'&&dist<=step+.001){
@@ -989,7 +1006,9 @@ function stepVisitors(dt){
    if(v.kind==='browse')v.state='browsing';
    else if(s.activeVisitor===v.id&&!s.cust){
     s.shopQueue=[v.person];s.cust=(v.kind==='buyer'?makeBuyerCustomer():null)||makeSellerCustomer();s.shopQueue=[];
-    s.cust.person=v.person;v.state='counter';changed=true;
+    s.cust.person=v.person;v.state='counter';
+    if(!s.clockStarted){s.clockStarted=true;startTimer();}
+    changed=true;
    }
   }
   if(v.state==='browsing'){v.dwell-=dt;if(v.dwell<=0)v.state='leaving';}
@@ -1002,7 +1021,7 @@ function stepVisitors(dt){
 function startTimer(){
   stopTimer();
   timerId = setInterval(() => {
-    if(!s || s.phase !== "counter" || document.hidden) return;
+    if(!s || s.phase !== "counter" || !s.clockStarted || document.hidden) return;
     if($("helpModal").classList.contains("open") || $("resetModal").classList.contains("open")) return;
     if(s.timeLeft > 0){
       s.timeLeft--;
@@ -1023,6 +1042,7 @@ function updateTimerUI(){
   const t = Math.max(0, s.timeLeft || 0);
   const m = Math.floor(t / 60), sec = String(t % 60).padStart(2, "0");
   $("timer").textContent = `${m}:${sec}`;
+  $("timerBox").title=s.clockStarted?'Day clock is running, including between customers':'Starts when the first customer speaks at the counter';
   $("timerBox").classList.toggle("urgent", t > 0 && t <= 12);
 }
 
@@ -1039,6 +1059,7 @@ function setupTitle(keepSave){
     cash: 100,
     day: 1,
     timeLeft: DAY_SECONDS,
+    clockStarted: false,
     stash: [],
     upg: {},
     log: [],
@@ -1059,6 +1080,7 @@ function startRun(diff){
     cash: 100,
     day: 1,
     timeLeft: DAY_SECONDS,
+    clockStarted: false,
     stash: [],
     upg: {},
     log: [],
@@ -1076,6 +1098,8 @@ function resumeRun(){
   const saved = loadSave();
   if(!saved){ toast("No saved run found."); return; }
   s = saved;
+  // Old saves with spent time or a conversation must continue their day.
+  if(typeof s.clockStarted!=='boolean')s.clockStarted=!!s.cust||s.timeLeft<DAY_SECONDS||!!s.closing;
   for(const it of s.stash)if(!Number.isFinite(it.acquisitionDay))it.acquisitionDay=Math.max(0,s.day-1);
   ensureShopQueue();
   if(s.cust&&!s.visitors.some(v=>v.id===s.activeVisitor)){
@@ -1097,6 +1121,7 @@ function newDay(){
   s.nextTrend = makeTrend(s.trend.cat);
   s.stats.dayStartCash = s.cash;
   s.timeLeft = DAY_SECONDS;
+  s.clockStarted=false;
   s.closing=false;
   s.phase = "counter";
   s.cust=null;s.activeVisitor=null;s.visitors=[];s.shopQueue=[];s.shopElapsed=0;s.nextArrival=1;s.arrivalCount=0;
@@ -1487,7 +1512,7 @@ function view(){
 
   if(s.phase === "counter"){
     const c = s.cust;
-    if(!c)return s.closing?`<h2>Closing time</h2><p class="note" role="status">Waiting for the last visitors to leave.</p><p class="traffic-note">The workbench opens once everyone is outside.</p>`:`<h2>Shop is open</h2><p class="note">Waiting for the next visitor.</p><p class="traffic-note">Fair shelf prices bring buyers more often. Sellers and visitors still stop by when your shelves are empty.</p>`;
+    if(!c)return s.closing?`<h2>Closing time</h2><p class="note" role="status">Waiting for the last visitors to leave.</p><p class="traffic-note">The workbench opens once everyone is outside.</p>`:`<h2>Shop is open</h2><p class="note">${s.clockStarted?'Waiting for the next visitor.':'Clock starts at the first conversation.'}</p><p class="traffic-note">Fair shelf prices bring buyers more often. Sellers and visitors still stop by when your shelves are empty.</p>`;
     const it = c.item;
     const timeUp = s.timeLeft <= 0;
     const full = s.stash.length >= maxSlots();
@@ -1625,7 +1650,7 @@ function render(){
         const isChecked = it.checkedClean || (it.knownMajor && it.knownSmall);
         const hasKnownFlaw = (it.knownMajor && it.major) || (it.knownSmall && it.small);
         const marks = [
-          (it.acquisitionDay??0)>=s.day ? `<span class="mark uncheck">Pending · for sale tomorrow</span>` : withBuyer ? `<span class="mark buyer">🛒 With Buyer</span>` : `<span class="mark shelf">🏷️ On Shelf</span>`,
+          (it.acquisitionDay??0)>=s.day ? `<span class="mark uncheck">Amber rack · for sale tomorrow</span>` : withBuyer ? `<span class="mark buyer">🛒 With Buyer</span>` : `<span class="mark shelf">🏷️ On Shelf</span>`,
           !isChecked ? `<span class="mark uncheck">❓ Unchecked</span>` : (hasKnownFlaw ? `<span class="mark flaw">⚠️ Has Flaw</span>` : `<span class="mark clean">✅ Checked</span>`),
           it.cleanable ? `<span class="mark dirty">🧽 Needs Clean</span>` : ``
         ].filter(Boolean).join("");
@@ -1779,14 +1804,14 @@ function itemModel(name,emit){
 function initShopWorld(){
   const canvas=$('shopCanvas'),ctx=canvas.getContext('2d');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let w=0,h=0,f=0,cx=0,cy=0,faces=[],labels=[],last=0,actors=new Map();
+  let w=0,h=0,f=0,cx=0,cy=0,faces=[],labels=[],last=0,actors=new Map(),personTransform=null;
   clearShopActors=()=>actors.clear();
   const palettes=[['#bb805e','#332821','#c56b45'],['#794b36','#202a29','#426f83'],['#ddb38c','#c6c7b7','#879d62'],['#bf8a68','#38332e','#ba963e'],['#925b41','#302c39','#8a6490'],['#e7b78b','#6e4830','#448b7b'],['#c18c72','#392a25','#bd6574'],['#a87450','#252626','#657aaa']];
   function project(p){
     let x=p[0],y=p[1]-1.7,z=p[2]+3.4;
     return [cx+x*f/z,cy-y*f/z,z];
   }
-  function poly(points,color){const ps=points.map(project);if(ps.some(p=>p[2]<.15))return;faces.push({ps,color,z:ps.reduce((n,p)=>n+p[2],0)/ps.length});}
+  function poly(points,color){if(personTransform)points=points.map(personTransform);const ps=points.map(project);if(ps.some(p=>p[2]<.15))return;faces.push({ps,color,z:ps.reduce((n,p)=>n+p[2],0)/ps.length});}
   function box(x,y,z,a,b,c,col){
     const p=[[x-a/2,y,z-c/2],[x+a/2,y,z-c/2],[x+a/2,y+b,z-c/2],[x-a/2,y+b,z-c/2],[x-a/2,y,z+c/2],[x+a/2,y,z+c/2],[x+a/2,y+b,z+c/2],[x-a/2,y+b,z+c/2]];
     const colors=Array.isArray(col)?col:[col,col,col];
@@ -1795,8 +1820,15 @@ function initShopWorld(){
   function modelAt(name,x,y,z,scale=1,angle=0){
     return itemModel(name,(points,color)=>poly(points.map(p=>[x+(p[0]*Math.cos(angle)-p[2]*Math.sin(angle))*scale,y+p[1]*scale,z+(p[0]*Math.sin(angle)+p[2]*Math.cos(angle))*scale]),color));
   }
+  function paintFaces(){
+    faces.sort((a,b)=>b.z-a.z).forEach(({ps,color})=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();});
+    faces=[];
+  }
   function label(text,x,y,z,color='#f4e5bf'){labels.push({text,p:project([x,y,z]),color});}
-  function person(name,x,z,walk,time,role){
+  function person(name,x,z,walk,time,role,heading=0){
+    const front=visitorFacing({x,z,heading})==='front',cs=Math.cos(heading),sn=Math.sin(heading);
+    // Every emitted face, including head, hair, limbs and clothing, shares yaw.
+    personTransform=p=>[x+(p[0]-x)*cs-(p[2]-z)*sn,p[1],z+(p[0]-x)*sn+(p[2]-z)*cs];
     const found=CUSTOMERS.findIndex(p=>p.name===name);const index=found<0?(name==='Collector'?6:4):found;const [skin,hair,shirt]=palettes[index%palettes.length];
     const tall=1.0+(index%3)*.065, bob=walk&&!reduced.matches?Math.sin(time*9)*.012:0;
     const y=bob, step=walk&&!reduced.matches?Math.sin(time*9)*.14:0;
@@ -1807,17 +1839,24 @@ function initShopWorld(){
       box(x+side*.36,y+.77*tall,z,.17,.53*tall,.23,[shirt,shirt,'#4c625b']);
       box(x+side*.36,y+.66*tall,z-.01,.145,.19,.18,skin);
     });
-    box(x,y+.72*tall,z,.56,.65*tall,.32,[shirt,shirt,'#536a59']);
+    box(x,y+.72*tall,z,.56,.65*tall,.32,[shirt,shirt,meshTone(shirt,.82)]);
     box(x,y+1.34*tall,z,.16,.13,.17,skin);
     // Octagonal head creates readable planar cheeks rather than flat portraits.
     const rings=[1.43,1.76].map(yy=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4+Math.PI/8)*.235,y+yy*tall,z+Math.sin(i*Math.PI/4+Math.PI/8)*.205]));
     for(let i=0;i<8;i++)poly([rings[0][i],rings[0][(i+1)%8],rings[1][(i+1)%8],rings[1][i]],i%3===0?'#ab7659':skin);
     box(x,y+1.73*tall,z,.45,.13,.39,[hair,hair,hair]);
     if(index%3===0)box(x-.17,y+1.48*tall,z+.07,.13,.29,.24,hair);
+    // Solid rear hair and a back collar/seam replace the face on departures.
+    box(x,y+1.55*tall,z+.18,.39,.23,.055,hair);
+    box(x,y+1.29*tall,z+.17,.25,.045,.025,meshTone(shirt,.75));
+    box(x,y+.79*tall,z+.17,.018,.48*tall,.018,meshTone(shirt,.88));
+    if(front){
     [-1,1].forEach(side=>box(x+side*.085,y+1.60*tall,z-.197,.042,.045,.018,'#28322d'));
     box(x,y+1.51*tall,z-.211,.075,.018,.018,'#734b3c');
     if(index%3===1){box(x,y+1.64*tall,z-.22,.35,.035,.025,'#202f2b');}
     box(x+.13,y+1.12*tall,z-.175,.09,.10,.02,'#e7d191');
+    }
+    personTransform=null;
 
   }
   function frame(now){
@@ -1839,15 +1878,33 @@ function initShopWorld(){
     box(SHOP_DOOR.x,.13,12.53,.08,2.85,.08,'#465f52');box(SHOP_DOOR.x,1.25,12.52,2.05,.08,.08,'#465f52');
     box(SHOP_DOOR.x,0,11.9,2.6,.025,1.1,'#596f5f');
 
+    // The enclosing shell is always behind interior geometry. Long wall faces
+    // cannot be depth-sorted by their centroid against small shelf/item faces.
+    paintFaces();
+    const slots=rackLayout(), rackItems=[];
+    [-3,3].forEach(x=>{
+      [-1,1].forEach(side=>[-.42,.42].forEach(depth=>box(x+side*1.02,0,8+depth,.075,3.28,.075,'#3c5148')));
+      [0.65,1.55,2.45].forEach(y=>box(x,y-.08,8,2.15,.08,.96,['#a8895e','#d0b482','#80694e']));
+      box(x,3.22,8.42,2.15,.06,.07,'#3c5148');
+    });
+    slots.forEach(slot=>{
+      const it=slot.item;if(!it)return;
+      const pending=(it.acquisitionDay??0)>=s.day;
+      // Amber holding pads correspond to the pending badge in inline stock.
+      box(slot.x,slot.y,slot.z,.95,.018,.78,pending?'#c28b48':'#607e68');
+      modelAt(it.name,slot.x,slot.y+.025,slot.z,1.05);
+      rackItems.push({id:it.id,name:it.name,pending,x:slot.x,y:slot.y,z:slot.z});
+    });
+    canvas.dataset.rackSlots=String(slots.length);canvas.dataset.rackItems=JSON.stringify(rackItems);
     // Plant at the entrance; the shop floor stays clear.
     box(3.2,0,11,.55,.65,.55,'#aa7752');
     [[-.2,1.25],[.15,1.55],[.35,1.05]].forEach(([dx,y])=>{poly([[3.2,.5,11],[3.2+dx-.35,y,11],[3.2+dx,y+.2,11],[3.2+dx+.3,y-.1,11]],'#406e51');});
     const open=s?.phase==='counter';
     const queue=[];actors.clear();
-    if(open)for(const v of s.visitors||[]){actors.set(v.person.name,v);person(v.person.name,v.x,v.z,v.moving,t,v.state);}
+    if(open)for(const v of s.visitors||[]){actors.set(v.person.name,v);person(v.person.name,v.x,v.z,v.moving,t,v.state,v.heading);}
     canvas.dataset.peopleCount=String(open?(s.visitors||[]).length:0);
     canvas.dataset.lighting=open?'day':'night';
-    canvas.dataset.actors=JSON.stringify(open?(s.visitors||[]).map(v=>({id:v.id,x:v.x,z:v.z,moving:v.moving,state:v.state})):[]);
+    canvas.dataset.actors=JSON.stringify(open?(s.visitors||[]).map(v=>({id:v.id,x:v.x,z:v.z,moving:v.moving,state:v.state,heading:v.heading||0,facing:visitorFacing(v)})):[]);
     // Counter: foreground work surface, inspection mat and offered item.
     box(0,0,-.55,8.8,.86,1.65,['#6b5640','#bfa278','#4f4938']);
     box(0,.86,-.55,9,.14,1.85,['#b79a68','#dac095','#9b825c']);
@@ -1903,7 +1960,7 @@ function initShopWorld(){
     canvas.dataset.researching=String(researching);
     canvas.dataset.inspecting=String(inspecting);canvas.dataset.inspectionStyle=inspecting?'closeup':'rest';canvas.dataset.itemAngle=angle.toFixed(3);canvas.dataset.itemModel=active?s.cust.item.name:'';
     box(2.6,1,-.3,.6,.06,.5,'#d8d1b0');
-    faces.sort((a,b)=>b.z-a.z);faces.forEach(({ps,color})=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();});
+    paintFaces();
     // Cool, dim after-hours illumination; the doorway and fixtures are off.
     if(s.phase!=='counter'){ctx.fillStyle='#08132bb3';ctx.fillRect(0,0,w,h);}
     labels.forEach(({text,p,color})=>{if(p[2]<.2)return;ctx.font=`600 ${Math.max(9,Math.min(17,f/p[2]*.17))}px Trebuchet MS`;ctx.textAlign='center';ctx.fillStyle='#243e35';const tw=ctx.measureText(text).width;ctx.fillRect(p[0]-tw/2-6,p[1]-14,tw+12,21);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);});
