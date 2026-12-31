@@ -143,10 +143,34 @@ h1{
   padding:8px 10px;margin-bottom:10px;min-width:0;
 }
 .cust-avatar{
-  font-size:34px;line-height:1;width:46px;height:46px;
-  display:grid;place-items:center;background:#fff;
-  border:2px solid var(--ink);border-radius:50%;flex:none;
+  position:relative;overflow:hidden;width:72px;height:78px;flex:none;
+  background:linear-gradient(145deg,#d9d4ff 0 52%,#b8b2e7 52% 100%);
+  border:2px solid var(--ink);border-radius:10px;
+  box-shadow:inset -5px -5px 0 #00000014;
 }
+.lowpoly-person{position:absolute;inset:0;--skin:#c98f72;--hair:#35243d;--shirt:#5d55b8}
+.lowpoly-person.tone-1{--skin:#8a553f;--hair:#171522;--shirt:#c8536d}
+.lowpoly-person.tone-2{--skin:#e0aa82;--hair:#704b2e;--shirt:#2e9b8b}
+.lowpoly-person.tone-3{--skin:#b87559;--hair:#24212f;--shirt:#d58c32}
+.person-body{
+  position:absolute;left:12px;right:10px;bottom:-10px;height:38px;
+  background:var(--shirt);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
+  border-top:3px solid var(--ink);
+}
+.person-neck{position:absolute;left:29px;top:39px;width:14px;height:13px;background:var(--skin);z-index:2}
+.person-face{
+  position:absolute;left:22px;top:13px;width:30px;height:34px;background:var(--skin);z-index:3;
+  clip-path:polygon(12% 0,88% 0,100% 28%,86% 88%,50% 100%,14% 88%,0 28%);
+}
+.person-face::after{
+  content:"";position:absolute;left:7px;top:17px;width:4px;height:4px;background:var(--ink);
+  box-shadow:12px 0 0 var(--ink),5px 8px 0 -1px #6d3e45;
+}
+.person-hair{
+  position:absolute;left:19px;top:8px;width:36px;height:21px;background:var(--hair);z-index:4;
+  clip-path:polygon(0 22%,18% 0,88% 4%,100% 32%,84% 54%,67% 35%,42% 58%,20% 42%);
+}
+.person-badge{position:absolute;left:34px;bottom:12px;width:7px;height:7px;background:var(--sun);border:1px solid var(--ink);z-index:5}
 .cust-meta{min-width:0;flex:1}
 .cust-meta b{display:block;font-size:15px}
 .cust-meta small{display:block;font-size:12px;color:var(--muted)}
@@ -385,9 +409,79 @@ button:disabled{opacity:.42;cursor:not-allowed}
 @keyframes pulse{to{opacity:.55}}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Shopkeeper POV: persistent world, compact operating surfaces. */
+body{padding:0;background:#243b36;color:#202b28}
+main{max-width:none;gap:0}
+header{position:fixed;left:22px;right:22px;top:16px;z-index:5;pointer-events:none}
+header>*{pointer-events:auto} h1{font-size:28px;text-shadow:2px 2px #263d36;color:#ffe2a1}
+.icon-btn{width:44px;height:44px;background:#233b35;border-radius:4px}
+#shopWorld{position:fixed;inset:0;z-index:0;background:#a9c4b6}
+#shopCanvas{width:100%;height:100%;display:block;touch-action:none}
+.world-caption{position:absolute;left:24px;top:84px;color:#fff4d7;font-size:12px;letter-spacing:2px;text-shadow:0 2px 4px #162f26}
+#personLabel{position:absolute;left:36%;top:34%;transform:translateX(-50%);background:#233b35;color:#fff2d3;padding:7px 14px;border-radius:3px;font-size:13px;border-bottom:3px solid #e5b66a;pointer-events:none}
+.look-controls{position:absolute;left:24px;bottom:24px;display:flex;gap:6px;align-items:center;color:#fff2d3;font-size:11px}
+.look-controls button{min-width:44px;height:44px;background:#233b35;color:#fff2d3;border:1px solid #6c8e7e;box-shadow:none;border-radius:4px}
+.world-tools{position:fixed;top:76px;right:22px;z-index:7;display:flex;gap:6px}
+.world-tools button{min-width:80px;min-height:44px;background:#233b35;color:#fff2d3;border:1px solid #6c8e7e;border-radius:4px;box-shadow:none;font-size:12px}
+#hud{position:fixed;z-index:4;top:16px;left:220px;right:174px;max-width:560px;gap:4px}
+.stats div{background:#233b35;border:0;border-radius:3px;padding:5px;font-size:10px}.stats b{font-size:15px}
+#goalWrap{position:fixed;left:24px;bottom:82px;width:220px;z-index:3;height:18px}
+#ticker{position:fixed;left:24px;bottom:108px;z-index:3;width:240px}
+#trend{font-size:11px;padding:5px 8px;background:#f1d49b;border:0;border-radius:3px}#rumor{font-size:10px;background:#233b35;color:#f3e5ca}
+.workspace,.workspace.playing{display:block}
+#stage{position:fixed;right:22px;bottom:22px;width:350px;max-height:calc(100dvh - 142px);overflow:auto;z-index:5;border-radius:5px}
+#stage .card{background:#faf0d9;border:1px solid #8d9b83;border-radius:5px;box-shadow:0 8px 30px #162e2655;padding:14px;text-align:left;animation:none}
+#stage .icon,#stage .rules,#stage .cust-avatar{display:none}
+#stage h2{font-size:24px}#stage .note{font-size:13px;color:#485e52}
+#stage .cust-hdr{background:transparent;border:0;padding:0;margin:0 0 8px}.cust-meta small{color:#56675e}
+#stage .phase-pill{background:#233b35;color:#f1d49b;border-radius:3px;font-size:10px}
+#stage .chat{max-height:115px;margin-bottom:8px}#stage .bubble{font-size:12px;border:0;border-radius:4px;background:#e6e7d7}#stage .bubble.you{background:#d3e7d5}
+#stage .reply-btn{min-height:44px;border:1px solid #617967;border-radius:3px;box-shadow:none;font-size:12px;padding:8px}
+#stage .replies{gap:5px}#stage .cust-item-chip{font-size:12px;border:0;background:#e7ddc5;border-radius:3px;margin-bottom:6px}
+#stashBox,#infoBox{display:none!important;position:fixed;z-index:8;right:22px;top:128px;width:350px;max-height:calc(100dvh - 154px);overflow:auto;box-shadow:0 12px 35px #142b2877}
+body[data-drawer="stash"] #stashBox,body[data-drawer="info"] #infoBox{display:block!important}
+button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
+@media(max-width:700px){
+ header{top:10px;left:12px;right:12px}h1{font-size:23px}.hdr-btns{gap:3px}.icon-btn{width:40px;min-width:40px;height:44px}
+ #hud{top:64px;left:12px;right:12px;max-width:none;grid-template-columns:repeat(5,minmax(0,1fr))}.stats>div:nth-child(n){grid-column:auto;order:initial}.stats b{font-size:13px}
+ .world-caption{top:119px;left:12px;font-size:9px;letter-spacing:1px}.world-tools{top:140px;right:12px}.world-tools button{min-width:65px;font-size:11px}
+ #stage{right:10px;left:10px;bottom:10px;width:auto;max-height:42dvh}#stage .card{padding:10px}#stage .chat{max-height:64px}.cust-meta small{display:none}
+ #stage .replies{grid-template-columns:1fr 1fr}#stage .reply-btn{font-size:11px;display:block}#stage .reply-btn small{display:block;margin-top:3px}
+ #stage h2{font-size:21px}#stage .note{margin:4px 0}#stage .best-banner{font-size:10px;padding:4px}
+ #ticker,#goalWrap{display:none!important}.look-controls{left:12px;bottom:calc(42dvh + 20px)}.look-controls span{display:none}
+ #personLabel{top:29%;left:42%;font-size:11px}#stashBox,#infoBox{right:10px;left:10px;top:192px;width:auto;max-height:calc(100dvh - 210px)}
+}
+
+/* In-world conversation and customer paperwork. */
+#stage #chatBox{display:none}
+.world-speech{position:absolute;z-index:2;width:290px;max-width:72vw;background:#fff6df;color:#263a30;padding:12px 15px;border:1px solid #687e68;border-radius:16px 16px 16px 2px;box-shadow:0 5px 14px #18332933;font-size:13px;pointer-events:none;transform:translate(-50%,-100%)}
+.world-speech:after{content:'';position:absolute;bottom:-12px;left:28px;border:6px solid transparent;border-top-color:#fff6df;border-left-color:#fff6df}
+.world-speech b{display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px}
+#playerSpeech{position:fixed;left:24px;bottom:155px;transform:none;background:#d5ead9;border-radius:14px 14px 2px 14px;width:270px;font-size:12px}
+#playerSpeech:after{left:auto;right:16px;border-top-color:#d5ead9;border-left-color:transparent;border-right-color:#d5ead9}
+#itemPaper{position:absolute;z-index:3;min-width:90px;width:105px;min-height:66px;padding:8px;background:#fff3cc;border:1px solid #b5a783;border-radius:1px;box-shadow:2px 4px 0 #74604455;transform:translate(-50%,-50%) rotate(-7deg);font-size:11px;color:#384637}
+#itemPaper small{display:block;font-weight:400;font-size:9px;margin-top:5px;border-top:1px solid #b8aa88;padding-top:3px}
+.offer-form{grid-column:1/-1;padding:8px 0;display:grid;gap:5px}.offer-form label{font-size:11px;font-weight:bold}.offer-form>div{display:flex;align-items:center;gap:6px}.offer-form input{width:100%;min-width:0;height:44px;border:1px solid #617967;border-radius:3px;font:700 17px 'Trebuchet MS';padding:6px;background:#fffdf5;color:#243c30}.offer-form button{min-width:105px;box-shadow:none;font-size:12px;height:44px}.offer-form small{font-size:10px;color:#75472e}
+#paperModal{margin:auto;width:min(450px,calc(100vw - 28px));max-height:85dvh;overflow:auto;background:#fff4d7;border:1px solid #8a8a69;padding:24px;color:#253d30;box-shadow:0 16px 70px #14282088}#paperModal::backdrop{background:#142b28b5}#paperModal h2{font:24px Georgia,serif}#paperModal .info-card{background:none;padding:15px 0}#paperModal .info-row,#paperModal .info-title div div{color:#465c4c!important}#paperModal .info-row b{color:#253d30}#paperModal .issue{border:0;background:#e9dfc5;color:#354d3f}#paperModal .expert-box{color:#254b38}#paperModal .paper-meta{font:11px monospace;border-bottom:1px solid #998b68;padding-bottom:12px;margin-bottom:8px}#paperModal button{min-height:44px}
+#shopWorld[data-inspecting="true"] .world-speech,#shopWorld[data-inspecting="true"] #itemPaper{visibility:hidden}
+#shopWorld[data-inspecting="true"] .look-controls{visibility:hidden}
+#inspectionCue{position:absolute;z-index:2;transform:translate(-50%,0);padding:6px 10px;background:#233b35;color:#ffe6ac;font-size:11px;pointer-events:none;white-space:nowrap}
+@media(max-width:700px){.world-speech{width:240px;font-size:11px;padding:8px 10px}#playerSpeech{left:12px;bottom:calc(42dvh + 72px);width:230px;font-size:10px;padding:6px 9px}#itemPaper{width:90px;min-width:90px;min-height:56px;font-size:10px}#stage .offer-form{padding:3px 0}#stage .cust-hdr{display:none}#stage .phase-pill{margin-bottom:4px}}
+
 </style>
 </head>
 <body>
+<div id="shopWorld">
+  <canvas id="shopCanvas" role="img" aria-label="First-person view behind the pawn shop counter, with customers, queue and browsing visitors"></canvas>
+  <div class="world-caption">THE NEIGHBORHOOD EXCHANGE / YOUR SIDE OF THE COUNTER</div>
+  <div id="personLabel" aria-live="polite">Welcome to your shop</div>
+  <div id="customerSpeech" class="world-speech" aria-live="polite" hidden></div>
+  <div id="playerSpeech" class="world-speech" aria-live="polite" hidden></div>
+  <button id="itemPaper" onclick="openPaper()" aria-label="Read customer item paper" hidden>ITEM SLIP<small>Tap to read</small></button>
+  <div id="inspectionCue" role="status" hidden></div>
+  <div class="look-controls"><button aria-label="Look left" onclick="shopLook(-.12)">←</button><button aria-label="Center view" onclick="shopLook(0,true)">◎</button><button aria-label="Look right" onclick="shopLook(.12)">→</button><span>LOOK AROUND · move your mouse / drag the room</span></div>
+</div>
+<nav class="world-tools" aria-label="Shop drawers"><button onclick="toggleDrawer('stash')">Stash / prices</button><button onclick="toggleDrawer('info')">Item notes</button></nav>
 <main>
   <header>
     <h1>FLIP STASH</h1>
@@ -438,6 +532,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 </main>
 
 <div id="toast" role="status"></div>
+<dialog id="paperModal" aria-labelledby="paperTitle"><div class="paper-meta" id="paperAuthor"></div><h2 id="paperTitle">Customer item slip</h2><div id="paperBody"></div><button onclick="document.getElementById('paperModal').close()">Return to counter</button></dialog>
 
 <div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-label="How to Play">
   <div class="modal">
@@ -544,6 +639,13 @@ const $ = id => document.getElementById(id);
 const rand = (a,b) => a + Math.random()*(b-a);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
+function personArt(person){
+  const idx = Math.max(0, CUSTOMERS.findIndex(x => x.name === person.name)) % 4;
+  return `<div class="lowpoly-person tone-${idx}" aria-hidden="true">
+    <span class="person-body"></span><span class="person-neck"></span>
+    <span class="person-face"></span><span class="person-hair"></span><span class="person-badge"></span>
+  </div>`;
+}
 
 function sfx(type){
   if(!soundOn) return;
@@ -602,7 +704,9 @@ function startActionCountdown(label, seconds){
   const update = () => {
     const left = Math.max(0, (actionEndsAt - Date.now()) / 1000);
     busyLabel = `${label} (${left.toFixed(1)}s)...`;
-    render();
+    const banner = document.querySelector('[data-countdown]');
+    if(banner) banner.textContent = '⏳ ' + busyLabel;
+    else render();
     if(left <= 0){ clearInterval(actionTicker); actionTicker = null; }
   };
   update();
@@ -708,7 +812,7 @@ function makeSellerCustomer(){
   const flawMult = (1 - (major ? major.pen : 0)) * (1 - (small ? small.pen : 0));
   const value = Math.max(10, Math.round(base * rCfg.mult * c.mult * flawMult * rand(.92, 1.14)));
   const ask = Math.max(10, Math.round(base * rCfg.mult * c.mult * rand(.50, .86)));
-  const cust = pick(CUSTOMERS);
+  const cust = s.shopQueue && s.shopQueue[0] || pick(CUSTOMERS);
 
   const item = {
     id: Math.random().toString(36).slice(2),
@@ -749,7 +853,7 @@ function makeBuyerCustomer(){
   const chosen = pick(pickPool);
   const it = chosen.it;
   const mv = itemMarketValue(it);
-  const cust = pick(CUSTOMERS);
+  const cust = s.shopQueue && s.shopQueue[0] || pick(CUSTOMERS);
   const ratio = it.sellPrice / mv;
 
   let mode = "willing";
@@ -785,6 +889,7 @@ function spawnNextCustomer(){
     endDay();
     return;
   }
+  ensureShopQueue();
   // If player has stash items, chance a buyer comes in (higher if items are priced well!)
   let cust = null;
   if(s.stash.length){
@@ -796,6 +901,8 @@ function spawnNextCustomer(){
   }
   if(!cust) cust = makeSellerCustomer();
   s.cust = cust;
+  s.shopQueue.shift();
+  ensureShopQueue();
   render();
 }
 
@@ -875,6 +982,7 @@ function resumeRun(){
   const saved = loadSave();
   if(!saved){ toast("No saved run found."); return; }
   s = saved;
+  ensureShopQueue();
   const c = s.cust;
   if(c && c.type === "buyer") c.item = s.stash.find(x => x.id === c.itemId) || c.item;
   // drop a "checking/thinking" bubble left by an action the reload interrupted
@@ -892,7 +1000,10 @@ function newDay(){
   s.stats.dayStartCash = s.cash;
   s.timeLeft = DAY_SECONDS;
   s.phase = "counter";
+  ensureShopQueue();
   s.cust = makeSellerCustomer();
+  s.shopQueue.shift();
+  ensureShopQueue();
   // Ensure first seller of day 1 is affordable
   if(s.day === 1 && s.cust.ask > s.cash){
     s.cust.ask = Math.min(s.cash, 65);
@@ -922,7 +1033,8 @@ function sellerAsk(){
     it.knownMajor = true;
     it.knownSmall = true;
     it.checkedClean = true;
-    c.chat.push({who:"sys", text:`🔬 Diagnostic Tool revealed all details in Item Info!`});
+    it.inspectionResult = 'Diagnostic complete · read updated paper';
+    c.chat.push({who:'sys', text:'Diagnostic Tool revealed all details on the item paper.'});
     sfx("clean");
     render();
     return;
@@ -951,13 +1063,14 @@ function sellerAsk(){
       c.chat.push({who:"sys", text:`🔎 Looks solid — no hidden issues found!`});
       sfx("clean");
     }
+    it.inspectionResult = 'Check complete · read updated paper';
     render();
   }, 3000);
 }
 
 function sellerExpert(){
   const c = s.cust;
-  if(!c || c.type !== "seller" || c.done || !hasUpg("expert")) return;
+  if(!c || c.type !== "seller" || c.done || busyLabel || !hasUpg("expert")) return;
   if(s.cash < EXPERT_CALL_COST){ toast(`Need ${money(EXPERT_CALL_COST)} to call the expert!`); sfx("bad"); return; }
   changeCash(-EXPERT_CALL_COST);
   s.stats.expertCalls++;
@@ -967,6 +1080,7 @@ function sellerExpert(){
   it.checkedClean = true;
   // Expert gives a thorough resale floor based on true value
   it.expertPrice = Math.max(10, Math.round(itemMarketValue(it) * rand(1.0, 1.12)));
+  it.inspectionResult = 'Expert appraisal complete · read paper';
   c.chat.push({who:"you", text:"Hold on, let me have my specialist check this."});
   c.chat.push({who:"sys", text:`🕵️ Expert appraised it at ${money(it.expertPrice)}+ (kept private from customer).`});
   sfx("clean");
@@ -974,44 +1088,50 @@ function sellerExpert(){
   render();
 }
 
-function sellerHaggle(){
-  const c = s.cust;
-  if(!c || c.type !== "seller" || c.done || busyLabel) return;
-  const offer = Math.max(5, Math.round(c.ask * 0.78));
-  c.chat.push({who:"you", text:`Would you take ${money(offer)} for it?`});
-  c.haggledCount++;
-  const r = Math.random();
-  // Rarity reduces patience; refusing/leaving happens immediately
-  if(c.hagglesLeft <= 0 || r > (c.item.rarity === "Grailed" ? 0.42 : c.item.rarity === "Rare" ? 0.58 : 0.72)){
-    c.done = true;
-    c.chat.push({who:"cust", text:`No way — ${c.item.rarity} items deserve respect. I'm taking my business elsewhere!`});
-    sfx("bad");
-    render();
-    return;
-  }
-  startActionCountdown("Customer is thinking", 1);
-
-  sfx("click");
-  render();
-  actionTimer = setTimeout(() => {
-    actionTimer = null;
-    if(actionTicker){ clearInterval(actionTicker); actionTicker = null; }
-    actionEndsAt = 0;
-    busyLabel = "";
-    if(!s || s.phase !== "counter" || s.cust !== c || c.done) return;
-
-    c.hagglesLeft--;
-    c.ask = Math.max(5, Math.round(c.ask * rand(0.80, 0.88)));
-    s.stats.haggled++;
-    c.chat.push({who:"cust", text:`Alright, I can drop it to ${money(c.ask)}. Deal?`});
-    sfx("click");
-    render();
-  }, 1000);
+function offerForm(c){
+  const initial=c.type==='seller'?Math.min(s.cash,Math.max(1,Math.round(c.ask*.78))):c.item.sellPrice;
+  if(c.offerDraft===undefined)c.offerDraft=String(initial);
+  return `<form class="offer-form" onsubmit="event.preventDefault();submitOffer()" novalidate>
+    <label for="haggleOffer">${c.type==='seller'?'Your buy offer':'Your selling price'} · whole dollars</label>
+    <div><span>$</span><input id="haggleOffer" type="number" inputmode="numeric" min="1" step="1" max="100000" aria-describedby="offerError" value="${escapeHTML(c.offerDraft)}" oninput="s.cust.offerDraft=this.value;s.cust.offerError='';saveRun()" ${busyLabel?'disabled':''}><button class="mid" ${busyLabel?'disabled':''}>Make offer</button></div>
+    <small id="offerError" role="alert">${c.offerError||'Negotiate first; confirm the deal separately.'}</small></form>`;
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function sellerHaggle(){submitOffer();}
+function submitOffer(){
+  const c=s.cust;if(!c||c.done||busyLabel||s.phase!=='counter')return;
+  const raw=c.offerDraft??'',offer=Number(raw),it=c.item;
+  let error='';
+  if(!String(raw).trim()||!Number.isFinite(offer)||!Number.isInteger(offer)||offer<1||offer>100000)error='Enter a whole-dollar price from $1 to $100,000.';
+  else if(c.type==='seller'&&offer>s.cash)error='Your offer exceeds your available cash.';
+  else if(c.type==='seller'&&s.stash.length>=maxSlots())error='Your stash is full.';
+  else if(c.type==='buyer'&&offer<(it.expertPrice||1))error=`The expert floor is ${money(it.expertPrice)}.`;
+  if(error){c.offerError=error;render();$('haggleOffer').focus();return;}
+  c.offerError='';c.chat.push({who:'you',text:c.type==='seller'?`Would you take ${money(offer)}?`:`How about ${money(offer)} for it?`});
+  startActionCountdown('Customer is thinking',1);render();
+  actionTimer=setTimeout(()=>{
+    clearActionTimer();if(s.cust!==c||c.done||s.phase!=='counter')return;
+    c.haggledCount=(c.haggledCount||0)+1;
+    c.hagglesLeft=(c.hagglesLeft??RARITY_CFG[it.rarity].patience)-1;
+    let outcome;
+    if(c.type==='seller'){
+      const floor=c.reservePrice??(c.reservePrice=Math.max(1,Math.round(c.ask*(it.rarity==='Grailed'?.94:it.rarity==='Rare'?.9:.84))));
+      if(offer>=floor){c.ask=offer;outcome=`Deal at ${money(offer)}. Confirm when you're ready.`;s.stats.haggled++;}
+      else if(offer<floor*.55||c.hagglesLeft<0){c.done=true;outcome="That's too low for me. I'll take it elsewhere.";}
+      else{c.ask=Math.max(floor,Math.round((c.ask+floor)/2));outcome=`I can't do ${money(offer)}. My counteroffer is ${money(c.ask)}.`;}
+    }else{
+      const ceiling=c.budget??(c.budget=Math.max(c.offer||1,Math.round(itemMarketValue(it)*1.12)));
+      if(offer<=ceiling){c.offer=offer;c.mode='haggle';outcome=`Yes, ${money(offer)} works. Let's finish the sale.`;s.stats.haggled++;}
+      else if(offer>ceiling*1.7||c.hagglesLeft<0){c.done=true;outcome="That's beyond my budget. No deal today.";}
+      else{c.offer=ceiling;c.mode='haggle';outcome=`I can offer ${money(ceiling)}, but no more.`;}
+    }
+    c.chat.push({who:'cust',text:outcome});render();
+  },1000);
 }
 
 function sellerBuy(){
   const c = s.cust;
-  if(!c || c.type !== "seller" || c.done) return;
+  if(!c || c.type !== "seller" || c.done || busyLabel) return;
   if(c.ask > s.cash || s.stash.length >= maxSlots()) return;
   changeCash(-c.ask);
   const it = c.item;
@@ -1030,7 +1150,7 @@ function sellerBuy(){
 
 function sellerPass(){
   const c = s.cust;
-  if(!c || c.done) return;
+  if(!c || c.done || busyLabel) return;
   c.done = true;
   c.chat.push({who:"you", text:`I'll have to pass on this one.`});
   c.chat.push({who:"cust", text:`Alright, catch you later.`});
@@ -1041,7 +1161,7 @@ function sellerPass(){
 /* Buyer Conversation Actions */
 function buyerDecision(action){
   const c = s.cust;
-  if(!c || c.type !== "buyer" || c.done) return;
+  if(!c || c.type !== "buyer" || c.done || busyLabel) return;
   const it = s.stash.find(x => x.id === c.itemId);
   if(!it){ c.done = true; render(); return; }
 
@@ -1187,10 +1307,10 @@ function renderInfoPanel(){
 
   const issues = [];
   if(it.knownMajor && it.major) issues.push(`<div class="issue major">⚠️ Major: ${it.major.txt}</div>`);
-  else if(!it.knownMajor && !it.checkedClean && c.type === "seller") issues.push(`<div class="issue unknown">❓ Major issues: Unknown (check or use Intake Slip)</div>`);
+  else if(!it.knownMajor && !it.checkedClean) issues.push(`<div class="issue unknown">❓ Major issues: Unknown (check or use Intake Slip)</div>`);
 
   if(it.knownSmall && it.small) issues.push(`<div class="issue small">🔸 Small: ${it.small.txt}</div>`);
-  else if(!it.knownSmall && !it.checkedClean && c.type === "seller") issues.push(`<div class="issue unknown">❓ Small issues: Unknown (use check / Tool)</div>`);
+  else if(!it.knownSmall && !it.checkedClean) issues.push(`<div class="issue unknown">❓ Small issues: Unknown (use check / Tool)</div>`);
 
   if(!issues.length) issues.push(`<div class="issue clean">✅ No known flaws</div>`);
 
@@ -1284,11 +1404,11 @@ function view(){
       const allKnown = it.checkedClean || (it.knownMajor && it.knownSmall);
       const locked = !!busyLabel;
       repliesHtml = `
-        ${busyLabel ? `<div class="sub-banner">⏳ ${busyLabel}</div>` : ""}
+        ${busyLabel ? `<div class="sub-banner" data-countdown>⏳ ${busyLabel}</div>` : ""}
         <div class="replies">
           ${!allKnown ? `<button class="reply-btn sky" onclick="sellerAsk()" ${locked ? "disabled" : ""}><span>"${toolLabel}"</span><small>Inspect</small></button>` : ""}
           ${hasUpg("expert") && !it.expertPrice ? `<button class="reply-btn sky" onclick="sellerExpert()" ${locked || s.cash < EXPERT_CALL_COST ? "disabled" : ""}><span>"Let me call my expert."</span><small>${money(EXPERT_CALL_COST)}</small></button>` : ""}
-          <button class="reply-btn mid" onclick="sellerHaggle()" ${locked || full ? "disabled" : ""}><span>"Can you do ${money(haggleOffer)}?"</span><small>Haggle (${c.hagglesLeft} left)</small></button>
+          ${offerForm(c)}
           <button class="reply-btn go" onclick="sellerBuy()" ${locked || full || c.ask > s.cash ? "disabled" : ""}><span>"Deal, I'll buy it for ${money(c.ask)}."</span><small>${full ? "Stash Full" : "Buy"}</small></button>
           <button class="reply-btn" onclick="sellerPass()" ${locked ? "disabled" : ""}><span>"No thanks, I'll pass."</span><small>Pass</small></button>
         </div>`;
@@ -1319,7 +1439,7 @@ function view(){
       <span class="phase-pill">Counter · Day ${s.day} · ${c.type === "seller" ? "Seller" : "Buyer"}</span>
       ${timeUp ? `<div class="sub-banner">⏰ Time's up! Finish this customer to close for the day.</div>` : ""}
       <div class="cust-hdr">
-        <div class="cust-avatar">${c.person.ico}</div>
+        <div class="cust-avatar" role="img" aria-label="${c.person.name}">${personArt(c.person)}</div>
         <div class="cust-meta">
           <b>${c.person.name}</b>
           <small>${c.person.vibe}</small>
@@ -1330,7 +1450,8 @@ function view(){
       <div class="chat" id="chatBox">
         ${c.chat.map(m => `<div class="bubble ${m.who}">${m.text}</div>`).join("")}
       </div>
-      ${repliesHtml}`;
+      ${repliesHtml}
+      ${c.type==='buyer'&&!c.done?offerForm(c):''}`;
   }
 
   // Day End & Upgrade Shop
@@ -1359,6 +1480,7 @@ function view(){
 }
 
 function render(){
+  const restoreOfferFocus=document.activeElement?.id==='haggleOffer';
   const playing = s.phase !== "title";
   $("hud").style.display = playing ? "grid" : "none";
   $("goalWrap").style.display = playing ? "block" : "none";
@@ -1437,6 +1559,8 @@ function render(){
   s.key = key;
   const chatBox = $("chatBox");
   if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+  renderWorldSpeech();
+  if(restoreOfferFocus&&$('haggleOffer')&&!$('haggleOffer').disabled)$('haggleOffer').focus({preventScroll:true});
   saveRun();
 }
 
@@ -1463,7 +1587,274 @@ $("confirmReset").onclick = () => {
 };
 $("resetModal").onclick = e => { if(e.target === $("resetModal")) $("resetModal").classList.remove("open"); };
 
+function ensureShopQueue(){
+  if(!Array.isArray(s.shopQueue)) s.shopQueue=[];
+  while(s.shopQueue.length<3){
+    const available=CUSTOMERS.filter(p=>p.name!==s.cust?.person.name && !s.shopQueue.some(q=>q.name===p.name));
+    s.shopQueue.push(pick(available.length?available:CUSTOMERS));
+  }
+}
+function openPaper(){
+  if(s.phase!=='counter'||!s.cust)return;
+  renderInfoPanel();
+  $('paperAuthor').textContent=`HANDED OVER BY ${s.cust.person.name.toUpperCase()} · DAY ${s.day}`;
+  $('paperBody').innerHTML=$('infoBody').innerHTML+'<p style="font-size:11px">Inspection notes and market estimates are your private annotations. Unchecked details remain unknown.</p>';
+  if(!$('paperModal').open)$('paperModal').showModal();
+}
+$('paperModal').addEventListener('click',e=>{if(e.target===$('paperModal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+// Keep Tab on the sole paper action rather than cycling into browser chrome.
+$('paperModal').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('paperModal').querySelector('button').focus();}});
+function renderWorldSpeech(){
+  const c=s.phase==='counter'&&s.cust;
+  ['customerSpeech','playerSpeech','itemPaper'].forEach(id=>$(id).hidden=!c);
+  if(!c)return;
+  const customer=[...c.chat].reverse().find(m=>m.who==='cust');
+  const reply=[...c.chat].reverse().find(m=>m.who==='you');
+  $('customerSpeech').innerHTML=`<b>${escapeHTML(c.person.name)} · ${c.type==='seller'?'SELLER':'BUYER'}</b>${escapeHTML(customer?.text||'')}`;
+  $('playerSpeech').hidden=!reply;
+  $('playerSpeech').innerHTML=reply?`<b>YOU · SHOPKEEPER</b>${escapeHTML(reply.text)}`:'';
+  if($('paperModal').open)openPaper();
+}
+function toggleDrawer(which){
+  if(which==='info'){openPaper();return;}
+
+  document.body.dataset.drawer=document.body.dataset.drawer===which?'':which;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.dataset.drawer='';});
+let shopYaw=0, shopTargetYaw=0;
+function shopLook(delta,reset=false){shopTargetYaw=reset?0:Math.max(-.32,Math.min(.32,shopTargetYaw+delta));}
+// Closed, faceted ellipsoids: rounded forms retain their volume from every side.
+function meshTone(color,factor){return '#'+color.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*factor)).toString(16).padStart(2,'0')).join('');}
+function roundedMesh(emit,x,y,z,rx,ry,rz,color){
+  const rgb=color.match(/\w\w/g).map(v=>parseInt(v,16));
+  const point=(lat,lon)=>[x+rx*Math.cos(lat)*Math.cos(lon),y+ry*Math.sin(lat),z+rz*Math.cos(lat)*Math.sin(lon)];
+  for(let j=0;j<6;j++)for(let i=0;i<10;i++){
+    const a=-Math.PI/2+j*Math.PI/6,b=a+Math.PI/6,c=i*Math.PI/5,d=c+Math.PI/5;
+    const light=.78+.22*Math.max(0,Math.sin((a+b)/2)*.65-Math.sin((c+d)/2)*.55);
+    const shade='#'+rgb.map(v=>Math.round(v*light).toString(16).padStart(2,'0')).join('');
+    emit([point(a,c),point(a,d),point(b,d),point(b,c)],shade);
+  }
+}
+// Shared low-poly mesh library. Coordinates are local to the item base.
+function itemModel(name,emit){
+  const dark='#263c40',silver='#a9b8b1',cream='#eee1bd',blue='#537f94',red='#ba6850';
+  function box(x,y,z,w,h,d,c){const v=[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y+h,z-d/2],[x-w/2,y+h,z-d/2],[x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y+h,z+d/2],[x-w/2,y+h,z+d/2]];[[0,1,2,3],[1,5,6,2],[4,0,3,7],[3,2,6,7],[5,4,7,6],[4,5,1,0]].forEach((f,i)=>emit(f.map(j=>v[j]),meshTone(c,[1,.78,.88,1.12,.84,.65][i])));}
+  function disc(x,y,z,r,depth,color,axis='z'){
+    const ring=(off)=>Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return axis==='y'?[x+Math.cos(a)*r,y+off,z+Math.sin(a)*r]:[x+Math.cos(a)*r,y+Math.sin(a)*r,z+off];});
+    const a=ring(-depth/2),b=ring(depth/2);emit(a,color);emit(b,color);for(let i=0;i<12;i++)emit([a[i],a[(i+1)%12],b[(i+1)%12],b[i]],meshTone(color,.73+.22*Math.max(0,-Math.sin((i+.5)*Math.PI/6))));
+  }
+  const screen=(x,y,z,w,h)=>box(x,y,z,w,h,.015,'#8ec2b3');
+  const keys=(x,y,z,n=3)=>{for(let i=0;i<n;i++)box(x+i*.08,y,z,.045,.025,.025,cream);};
+  switch(name){
+    case 'Retro pager':box(0,0,0,.52,.27,.18,dark);screen(-.04,.10,-.10,.31,.10);keys(.14,.04,-.11,2);box(0,.27,.02,.24,.035,.08,silver);break;
+    case 'Film camera':box(0,0,0,.6,.36,.24,dark);disc(0,.18,-.2,.15,.19,silver);disc(0,.18,-.31,.105,.025,'#365b72');box(-.19,.36,0,.13,.055,.12,red);screen(.17,.24,-.13,.12,.07);break;
+    case 'Studio headphones':for(let i=0;i<9;i++){let a=i*Math.PI/8;box(Math.cos(a)*.26,.19+Math.sin(a)*.29,0,.08,.07,.12,dark);}[-1,1].forEach(k=>{box(k*.25,.02,0,.14,.26,.22,dark);box(k*.18,.04,-.015,.055,.20,.2,red);});break;
+    case 'Flip phone':box(0,0,0,.28,.045,.33,silver);box(0,.04,.13,.28,.36,.045,dark);screen(0,.15,.1,.22,.20);for(let z=0;z<3;z++)keys(-.08,.05,-.1+z*.07);break;
+    case 'Old laptop':box(0,0,0,.74,.045,.48,silver);box(0,.045,.22,.74,.47,.04,dark);screen(0,.10,.193,.64,.35);for(let z=0;z<3;z++)for(let x=0;x<7;x++)box(-.27+x*.085,.05,-.02+z*.07,.06,.012,.04,dark);break;
+    case 'MiniDV camcorder':box(0,.03,0,.32,.32,.60,silver);disc(0,.19,-.35,.13,.14,dark);disc(0,.19,-.43,.08,.015,blue);box(-.31,.12,.04,.30,.23,.04,dark);screen(-.31,.15,.012,.25,.16);box(0,.36,.05,.12,.08,.32,dark);break;
+    case 'Hype sneakers':[-1,1].forEach(k=>{box(k*.19,0,0,.28,.065,.66,cream);box(k*.19,.065,-.12,.27,.13,.42,red);box(k*.19,.065,.14,.24,.26,.23,blue);for(let i=0;i<4;i++)box(k*.19,.2,-.16+i*.065,.2,.018,.025,cream);});break;
+    case 'Vintage denim jacket':box(0,.02,0,.42,.56,.22,blue);[-1,1].forEach(k=>{box(k*.29,.10,0,.16,.40,.19,blue);box(k*.1,.33,-.12,.11,.10,.025,'#8aa7ad');});box(0,.05,-.12,.025,.48,.02,silver);emit([[-.16,.58,-.13],[0,.45,-.14],[.16,.58,-.13]],cream);break;
+    case 'Digital watch':box(0,0,0,.19,.035,.7,dark);box(0,.035,0,.30,.08,.29,silver);box(0,.12,0,.23,.012,.20,'#8ec2b3');box(0,.135,0,.14,.012,.025,dark);break;
+    case 'Designer bag':box(0,0,0,.56,.38,.28,'#9b6845');for(let i=0;i<7;i++){let a=i*Math.PI/6;box(Math.cos(a)*.16,.38+Math.sin(a)*.19,0,.055,.06,.055,dark);}box(0,.15,-.15,.09,.09,.02,'#d8b76b');break;
+    case 'Y2K sunglasses':[-1,1].forEach(k=>{disc(k*.16,.14,-.04,.135,.04,dark);disc(k*.16,.14,-.067,.10,.01,blue);box(k*.29,.17,.13,.025,.025,.36,dark);});box(0,.14,-.04,.10,.025,.035,silver);break;
+    case 'Holo trading card':box(0,0,0,.39,.56,.025,'#c8a554');box(0,.16,-.02,.32,.34,.01,'#72aaab');emit([[-.12,.22,-.03],[0,.46,-.03],[.13,.27,-.03],[0,.19,-.03]],'#af86b2');keys(-.12,.08,-.025,4);break;
+    case 'Limited plush':{
+      const fur='#c49a75',round=(x,y,z,rx,ry,rz,c=fur)=>roundedMesh(emit,x,y,z,rx,ry,rz,c);
+      round(0,.25,.025,.22,.255,.19);round(0,.52,0,.205,.19,.175);
+      round(0,.23,-.13,.15,.18,.075,'#e4c6a0');
+      [-1,1].forEach(k=>{round(k*.155,.66,.015,.085,.09,.075);round(k*.155,.66,-.045,.047,.055,.025,'#e4c6a0');round(k*.245,.27,.005,.095,.16,.105);round(k*.12,.075,-.075,.11,.085,.155);round(k*.075,.55,-.163,.023,.027,.018,dark);});
+      round(0,.465,-.16,.09,.065,.075,'#e4c6a0');round(0,.49,-.226,.035,.023,.02,dark);
+      round(0,.21,.19,.075,.075,.075);break;
+    }
+    case 'First-press vinyl':disc(0,.025,0,.36,.04,dark,'y');disc(0,.05,0,.12,.012,red,'y');disc(0,.06,0,.025,.012,cream,'y');break;
+    case 'Boxed robot toy':box(0,0,.12,.55,.03,.35,red);box(0,.03,.27,.55,.68,.025,blue);box(0,.22,0,.24,.26,.17,silver);box(0,.49,0,.26,.17,.18,dark);[-1,1].forEach(k=>{box(k*.18,.25,0,.10,.23,.12,silver);box(k*.08,.03,0,.11,.20,.14,dark);screen(k*.065,.55,-.1,.035,.035);});break;
+    case 'Retro ceramic lamp':disc(0,.04,0,.20,.08,red,'y');disc(0,.22,0,.09,.33,red,'y');const a=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4)*.30,.40,Math.sin(i*Math.PI/4)*.30]),b=a.map(p=>[p[0]*.5,.65,p[2]*.5]);for(let i=0;i<8;i++)emit([a[i],a[(i+1)%8],b[(i+1)%8],b[i]],i%2?cream:'#d5b879');emit(b,cream);break;
+    case 'Handheld console':box(0,0,0,.65,.31,.10,blue);screen(0,.06,-.06,.31,.19);box(-.24,.12,-.075,.12,.035,.025,dark);box(-.24,.08,-.075,.035,.12,.025,dark);disc(.23,.15,-.07,.035,.02,red);break;
+    case 'Arcade stick':box(0,0,0,.65,.12,.40,dark);box(-.18,.12,0,.04,.23,.04,silver);roundedMesh(emit,-.18,.36,0,.075,.075,.075,red);[0,1,2].forEach(i=>disc(.07+i*.08,.14,-.04,.035,.025,i%2?blue:red,'y'));break;
+    case 'Sealed game cart':box(0,0,0,.39,.43,.10,dark);box(0,.12,-.06,.30,.25,.015,red);box(0,.02,-.06,.25,.06,.015,'#d3b965');box(-.18,0,-.07,.018,.43,.015,silver);emit([[-.13,.15,-.08],[.12,.34,-.08],[.15,.30,-.08]],cream);break;
+    case 'Mini CRT TV':box(0,.04,0,.64,.48,.42,cream);box(-.04,.1,-.22,.47,.34,.035,dark);screen(-.04,.13,-.245,.40,.28);disc(.25,.2,-.23,.035,.02,dark);box(-.16,0,0,.12,.05,.30,dark);box(.16,0,0,.12,.05,.30,dark);emit([[0,.52,0],[-.22,.77,0],[.015,.53,0]],silver);emit([[0,.52,0],[.25,.72,0],[.02,.53,0]],silver);break;
+    default: return false;
+  }
+  return true;
+}
+
+// Dependency-free projected 3D. World geometry persists outside the trade renderer.
+function initShopWorld(){
+  const canvas=$('shopCanvas'),ctx=canvas.getContext('2d');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let w=0,h=0,f=0,cx=0,cy=0,faces=[],labels=[],last=0,actors=new Map(),drag=null;
+  const palettes=[['#bb805e','#332821','#c56b45'],['#794b36','#202a29','#426f83'],['#ddb38c','#c6c7b7','#879d62'],['#bf8a68','#38332e','#ba963e'],['#925b41','#302c39','#8a6490'],['#e7b78b','#6e4830','#448b7b'],['#c18c72','#392a25','#bd6574'],['#a87450','#252626','#657aaa']];
+  function project(p){
+    let x=p[0],y=p[1]-1.7,z=p[2]+3.4;
+    const a=shopYaw;const xx=x*Math.cos(a)-z*Math.sin(a);z=x*Math.sin(a)+z*Math.cos(a);
+    return [cx+xx*f/z,cy-y*f/z,z];
+  }
+  function poly(points,color){const ps=points.map(project);if(ps.some(p=>p[2]<.15))return;faces.push({ps,color,z:ps.reduce((n,p)=>n+p[2],0)/ps.length});}
+  function box(x,y,z,a,b,c,col){
+    const p=[[x-a/2,y,z-c/2],[x+a/2,y,z-c/2],[x+a/2,y+b,z-c/2],[x-a/2,y+b,z-c/2],[x-a/2,y,z+c/2],[x+a/2,y,z+c/2],[x+a/2,y+b,z+c/2],[x-a/2,y+b,z+c/2]];
+    const colors=Array.isArray(col)?col:[col,col,col];
+    [[0,1,2,3],[1,5,6,2],[4,0,3,7],[3,2,6,7],[5,4,7,6]].forEach((ids,i)=>poly(ids.map(j=>p[j]),colors[i===3?1:i===0?0:2]));
+  }
+  function modelAt(name,x,y,z,scale=1,angle=0){
+    return itemModel(name,(points,color)=>poly(points.map(p=>[x+(p[0]*Math.cos(angle)-p[2]*Math.sin(angle))*scale,y+p[1]*scale,z+(p[0]*Math.sin(angle)+p[2]*Math.cos(angle))*scale]),color));
+  }
+  function label(text,x,y,z,color='#f4e5bf'){labels.push({text,p:project([x,y,z]),color});}
+  function person(name,x,z,walk,time,role){
+    const found=CUSTOMERS.findIndex(p=>p.name===name);const index=found<0?(name==='Collector'?6:4):found;const [skin,hair,shirt]=palettes[index%palettes.length];
+    const tall=1.0+(index%3)*.065, bob=reduced.matches?0:Math.sin(time*3+index)*.012;
+    const y=bob, step=walk&&!reduced.matches?Math.sin(time*9)*.14:0;
+    poly([[x-.38,.012,z-.22],[x+.38,.012,z-.22],[x+.47,.012,z+.22],[x-.4,.012,z+.28]],'#526b5b');
+    [-1,1].forEach(side=>{
+      box(x+side*.13,y,z+step*side,.18,.74*tall,.23,['#34464a','#4b5b5a','#273b3c']);
+      box(x+side*.13,.02,z-.075+step*side,.22,.12,.36,'#2b302c');
+      box(x+side*.36,y+.77*tall,z,.17,.53*tall,.23,[shirt,shirt,'#4c625b']);
+      box(x+side*.36,y+.66*tall,z-.01,.145,.19,.18,skin);
+    });
+    box(x,y+.72*tall,z,.56,.65*tall,.32,[shirt,shirt,'#536a59']);
+    box(x,y+1.34*tall,z,.16,.13,.17,skin);
+    // Octagonal head creates readable planar cheeks rather than flat portraits.
+    const rings=[1.43,1.76].map(yy=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4+Math.PI/8)*.235,y+yy*tall,z+Math.sin(i*Math.PI/4+Math.PI/8)*.205]));
+    for(let i=0;i<8;i++)poly([rings[0][i],rings[0][(i+1)%8],rings[1][(i+1)%8],rings[1][i]],i%3===0?'#ab7659':skin);
+    box(x,y+1.73*tall,z,.45,.13,.39,[hair,hair,hair]);
+    if(index%3===0)box(x-.17,y+1.48*tall,z+.07,.13,.29,.24,hair);
+    [-1,1].forEach(side=>box(x+side*.085,y+1.60*tall,z-.197,.042,.045,.018,'#28322d'));
+    box(x,y+1.51*tall,z-.211,.075,.018,.018,'#734b3c');
+    if(index%3===1){box(x,y+1.64*tall,z-.22,.35,.035,.025,'#202f2b');}
+    box(x+.13,y+1.12*tall,z-.175,.09,.10,.02,'#e7d191');
+    if(role==='queue')label('NEXT · '+name,x,2.16,z);
+    if(role==='browse')label('BROWSING',x,2.22,z,'#cbd7c5');
+  }
+  function frame(now){
+    requestAnimationFrame(frame);if(document.hidden||now-last<33)return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);
+    if(w!==rect.width||h!==rect.height){w=rect.width;h=rect.height;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+    const mobile=w<700;f=mobile?w*1.16:h*.94;cx=w*(mobile?.48:.40);cy=h*(mobile?.43:.46);
+    shopYaw+=(shopTargetYaw-shopYaw)*(reduced.matches?1:.12);
+    faces=[];labels=[];ctx.fillStyle='#a7bbaa';ctx.fillRect(0,0,w,h);
+    // Room shell, tiled floor, beams, glowing fixtures and street-facing doorway.
+    for(let z=-1;z<13;z++)for(let x=-6;x<6;x++)poly([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#b4aa8b':'#c7b99b');
+    box(0,0,13,12,4,.2,['#759481','#a1b4a0','#657f70']);
+    box(-6,0,6,.2,4,14,['#647f70','#a1b4a0','#647f70']);box(6,0,6,.2,4,14,'#8ea18b');
+    poly([[-6,4,-1],[6,4,-1],[6,4,13],[-6,4,13]],'#d1c8a9');
+    [2,7,12].forEach(z=>{box(0,3.75,z,12,.2,.24,'#576e5e');box(0,3.65,z,2,.06,.45,'#fff1b6');});
+    box(.6,0,12.78,2.4,3.15,.15,'#344f46');box(.6,.13,12.66,2.05,2.85,.1,'#b9d4c5');
+    box(.6,.13,12.53,.08,2.85,.08,'#465f52');box(.6,1.25,12.52,2.05,.08,.08,'#465f52');
+    box(.6,0,11.9,2.6,.025,1.1,'#596f5f');label('OPEN / FLIP STASH',.6,3.44,12.4);
+    box(-3.6,1.6,12.7,2.5,1.1,.13,'#294b40');label('BUY · SELL · TRADE',-3.6,2.3,12.5);
+    // Side shelves stocked with dimensional books, radios and boxes.
+    [-4.6,4.6].forEach((x,side)=>{
+      [4.5,8.7].forEach((z,unit)=>{
+        box(x,0,z,1.5,2.8,.9,['#705b40','#b69b68','#846c48']);
+        [0.18,.95,1.72,2.49].forEach((y,row)=>{
+          box(x,y,z-.08,1.6,.09,1.1,['#c3a371','#d4b982','#826947']);
+          if(row<3)for(let k=0;k<3;k++)modelAt(ITEMS[(side*9+unit*6+row*3+k)%ITEMS.length][1],x-.49+k*.49,y+.10,z-.4,.55);
+        });
+      });
+      label(side?'COLLECTIBLES':'PRE-LOVED FINDS',x,3.13,6);
+    });
+    // Central display island and a plant at the entrance.
+    box(-2.45,0,7,1.4,.82,2,['#7c8a70','#d5c399','#687b65']);
+    box(-2.45,.83,7,.65,.32,.7,['#49616a','#79969a','#344d54']);
+    box(3.2,0,11,.55,.65,.55,'#aa7752');
+    [[-.2,1.25],[.15,1.55],[.35,1.05]].forEach(([dx,y])=>{poly([[3.2,.5,11],[3.2+dx-.35,y,11],[3.2+dx,y+.2,11],[3.2+dx+.3,y-.1,11]],'#406e51');});
+    const active=s?.phase==='counter'&&s.cust;
+    const queue=s?.shopQueue||CUSTOMERS.slice(1,4);const desired=[];
+    if(active)desired.push({name:s.cust.person.name,x:0,z:2.0,role:'active'});
+    queue.forEach((p,i)=>desired.push({name:p.name,x:1.25+i*1.2,z:4.8+i*1.8,role:i===0?'queue':'queued'}));
+    const keep=new Set(desired.map(a=>a.name));
+    actors.forEach((a,name)=>{if(!keep.has(name)){a.x+=dt*1.6;a.z+=dt*1.7;person(name,a.x,a.z,true,t,'leaving');if(a.z>13)actors.delete(name);}});
+    desired.forEach(d=>{
+      let a=actors.get(d.name);if(!a){a={x:d.role==='active'?1.25:d.x,z:d.role==='active'?4.8:12};actors.set(d.name,a);}
+      const dist=Math.hypot(d.x-a.x,d.z-a.z),k=reduced.matches?1:Math.min(1,dt*2.4);a.x+=(d.x-a.x)*k;a.z+=(d.z-a.z)*k;
+      person(d.name,a.x,a.z,dist>.08,t,d.role);
+    });
+    // Ambient visitors are not drawn from the trading queue.
+    person('Window shopper',-3.1,5.2+(reduced.matches?0:Math.sin(t*.17)*.65),true,t,'browse');
+    person('Collector',3.45,8.5+(reduced.matches?0:Math.sin(t*.13)*.5),true,t+2,'browse');
+    // Counter: foreground work surface, till, inspection mat, lamp and offered item.
+    box(0,0,-.55,8.8,.86,1.65,['#6b5640','#bfa278','#4f4938']);
+    box(0,.86,-.55,9,.14,1.85,['#b79a68','#dac095','#9b825c']);
+    // Broad counter planes sit behind the small props resting on them.
+    faces.slice(-10).forEach(face=>face.z+=1);
+    box(-2.5,1,-.25,1,.1,.65,'#344c43');box(-2.5,1.1,-.1,.68,.35,.42,['#52695e','#7b8d7d','#3c554b']);
+    box(-2.5,1.26,-.33,.46,.14,.025,'#c5d8ad');
+    box(.05,1,-.35,1.5,.025,.86,'#577365');
+    const inspecting=!!(active&&busyLabel.startsWith('Checking item'));
+    const progress=inspecting?Math.max(0,Math.min(1,1-(actionEndsAt-Date.now())/3000)):0;
+    // One deliberate front / left / right / front check, tied to the live timer.
+    const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    const angle=inspecting&&!reduced.matches?(progress<.4?-.72*smooth((progress-.18)/.22):progress<.7?-.72+1.44*smooth((progress-.4)/.3):.72*(1-smooth((progress-.7)/.16))):0;
+    let heldFaces=[];
+    $('shopWorld').dataset.inspecting=String(inspecting);
+    if(active){
+      if(!inspecting)modelAt(s.cust.item.name,.05,1.04,-.3,1.35);
+      if(!inspecting)label(s.cust.item.name,.05,2.15,-.25);
+      let cuePoint=project([.05,1.01,-.9]);
+      if(inspecting){
+        const mesh=[];itemModel(s.cust.item.name,(ps,color)=>mesh.push({ps,color,item:true}));
+        const verts=mesh.flatMap(face=>face.ps);
+        const lo=[0,1,2].map(i=>Math.min(...verts.map(p=>p[i]))),hi=[0,1,2].map(i=>Math.max(...verts.map(p=>p[i])));
+        const center=lo.map((n,i)=>(n+hi[i])/2),width=hi[0]-lo[0],depth=hi[2]-lo[2];
+        const emit=(ps,color)=>mesh.push({ps,color,item:false});
+        // Palms cradle the underside; curled fingers and opposing thumbs grip its edges.
+        [-1,1].forEach(side=>{
+          const x=center[0]+side*(width/2-.035),y=lo[1]+.055,z=center[2];
+          const grip=Math.min(1,Math.max(.55,width/.55));
+          const hand=(ps,color)=>emit(ps.map(p=>[x+(p[0]-x)*grip,y+(p[1]-y)*grip,z+(p[2]-z)*grip]),color);
+          roundedMesh(hand,x+side*.045,y-.09,z+.035,.105,.16,Math.max(.10,depth*.29),'#cc9875');
+          roundedMesh(hand,x+side*.08,y-.24,z+.09,.105,.13,.12,'#466a59');
+          for(let i=0;i<4;i++)roundedMesh(hand,x+side*(.018+i*.012),y-.015+i*.027,lo[2]+.025,.065,.027,.075,'#dbaa86');
+          roundedMesh(hand,x-side*.04,y+.115,lo[2]+.045,.048,.085,.065,'#e0b08b');
+        });
+        const lift=reduced.matches?1:smooth(progress/.18)*(1-smooth((progress-.86)/.14));
+        const pitch=reduced.matches?0:(-.14+.23*Math.sin(progress*Math.PI))*lift;
+        const turn=p=>{const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];const xx=x*Math.cos(angle)-z*Math.sin(angle),zz=x*Math.sin(angle)+z*Math.cos(angle);return [xx,y*Math.cos(pitch)-zz*Math.sin(pitch),y*Math.sin(pitch)+zz*Math.cos(pitch)];};
+        const turned=mesh.map(face=>({...face,ps:face.ps.map(turn)}));
+        const raw=turned.flatMap(face=>face.ps.map(p=>[p[0]/(3+p[2]),-p[1]/(3+p[2])]));
+        const minX=Math.min(...raw.map(p=>p[0])),maxX=Math.max(...raw.map(p=>p[0])),minY=Math.min(...raw.map(p=>p[1])),maxY=Math.max(...raw.map(p=>p[1]));
+        const stage=$('stage').getBoundingClientRect();
+        const left=mobile?22:Math.max(32,w*.12),right=mobile?w-22:Math.min(w*.68,stage.left-32);
+        const top=mobile?196:Math.max(245,h*.28),bottom=mobile?Math.max(top+90,Math.min(h*.60,stage.top-40)):h*.78;
+        const fit=Math.min((right-left)/(maxX-minX),(bottom-top)/(maxY-minY));
+        const midX=(left+right)/2,midY=(top+bottom)/2;
+        const actual=[];
+        heldFaces=turned.map((face,i)=>({color:face.color,z:face.ps.reduce((n,p)=>n+p[2],0)/face.ps.length,ps:face.ps.map((p,j)=>{
+          const held=[midX+(p[0]/(3+p[2])-(minX+maxX)/2)*fit,midY+(-p[1]/(3+p[2])-(minY+maxY)/2)*fit];
+          const original=mesh[i].ps[j],rest=project([.05+original[0]*1.35,1.04+original[1]*1.35,-.3+original[2]*1.35]);
+          const point=[rest[0]+(held[0]-rest[0])*lift,rest[1]+(held[1]-rest[1])*lift];if(face.item)actual.push(point);return point;
+        })}));
+        canvas.dataset.itemBounds=JSON.stringify({left:Math.min(...actual.map(p=>p[0])),right:Math.max(...actual.map(p=>p[0])),top:Math.min(...actual.map(p=>p[1])),bottom:Math.max(...actual.map(p=>p[1]))});
+        canvas.dataset.inspectionPhase=progress<.18?'lift':progress<.4?'front':progress<.7?'sides':progress<.86?'finish':'set-down';
+        cuePoint=[midX,bottom+7];
+      }
+      const cue=$('inspectionCue');
+      cue.hidden=!inspecting&&!s.cust.item.inspectionResult;
+      cue.textContent=inspecting?`${progress<.18?'Lifting item':progress<.4?'Checking front':progress<.7?'Feeling edges & sides':progress<.86?'Checking condition':'Setting down'} · ${Math.max(0,(actionEndsAt-Date.now())/1000).toFixed(1)}s`:s.cust.item.inspectionResult||'';
+      cue.style.left=cuePoint[0]+'px';cue.style.top=cuePoint[1]+'px';
+    }else $('inspectionCue').hidden=true;
+    canvas.dataset.inspecting=String(inspecting);canvas.dataset.inspectionStyle=inspecting?'hands':'rest';canvas.dataset.itemAngle=angle.toFixed(3);canvas.dataset.itemModel=active?s.cust.item.name:'';
+    box(2.6,1,-.3,.6,.06,.5,'#d8d1b0');
+    faces.sort((a,b)=>b.z-a.z);faces.forEach(({ps,color})=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();});
+    labels.forEach(({text,p,color})=>{if(p[2]<.2)return;ctx.font=`600 ${Math.max(9,Math.min(17,f/p[2]*.17))}px Trebuchet MS`;ctx.textAlign='center';ctx.fillStyle='#243e35';const tw=ctx.measureText(text).width;ctx.fillRect(p[0]-tw/2-6,p[1]-14,tw+12,21);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);});
+    heldFaces.sort((a,b)=>b.z-a.z).forEach(({ps,color})=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();});
+    const name=active?s.cust.person.name+' · '+(s.cust.done?'trade complete':s.cust.type==='seller'?'selling to you':'buying from you'):'Your counter. Your neighborhood.';
+    if($('personLabel').textContent!==name)$('personLabel').textContent=name;
+    canvas.dataset.customer=active?s.cust.person.name:'';canvas.dataset.queue=queue.map(p=>p.name).join(',');
+    const actor=active?actors.get(s.cust.person.name):null;
+    const p=project([actor?.x||0,2.25,actor?.z||2]);$('personLabel').style.left=p[0]+'px';$('personLabel').style.top=Math.max(mobile?200:130,p[1]-25)+'px';
+    $('personLabel').hidden=!!active;
+    const speech=$('customerSpeech');speech.style.left=Math.max(130,Math.min(w-130,p[0]))+'px';speech.style.top=Math.max(mobile?285:230,p[1]-8)+'px';
+    const paper=project([.95,1.04,-.35]);$('itemPaper').style.left=paper[0]+'px';$('itemPaper').style.top=paper[1]+'px';
+  }
+  canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerup',()=>drag=null);
+  canvas.addEventListener('pointercancel',()=>drag=null);
+  canvas.addEventListener('pointermove',e=>{if(drag!==null){shopLook((drag-e.clientX)*.002);drag=e.clientX;}else if(e.pointerType==='mouse')shopTargetYaw=(e.clientX/w-.5)*.18;});
+  requestAnimationFrame(frame);
+}
 setupTitle(true);
+initShopWorld();
 </script>
 </body>
 </html>
