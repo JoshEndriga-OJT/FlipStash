@@ -416,11 +416,10 @@ header{position:fixed;left:22px;right:22px;top:16px;z-index:5;pointer-events:non
 header>*{pointer-events:auto} h1{font-size:28px;text-shadow:2px 2px #263d36;color:#ffe2a1}
 .icon-btn{width:44px;height:44px;background:#233b35;border-radius:4px}
 #shopWorld{position:fixed;inset:0;z-index:0;background:#a9c4b6}
-#shopCanvas{width:100%;height:100%;display:block;touch-action:none}
+#shopCanvas{width:100%;height:100%;display:block}
 .world-caption{position:absolute;left:24px;top:84px;color:#fff4d7;font-size:12px;letter-spacing:2px;text-shadow:0 2px 4px #162f26}
 #personLabel{position:absolute;left:36%;top:34%;transform:translateX(-50%);background:#233b35;color:#fff2d3;padding:7px 14px;border-radius:3px;font-size:13px;border-bottom:3px solid #e5b66a;pointer-events:none}
-.world-tools{position:fixed;top:76px;right:22px;z-index:7;display:flex;gap:6px}
-.world-tools button{min-width:80px;min-height:44px;background:#233b35;color:#fff2d3;border:1px solid #6c8e7e;border-radius:4px;box-shadow:none;font-size:12px}
+
 #hud{position:fixed;z-index:4;top:16px;left:220px;right:174px;max-width:560px;gap:4px}
 .stats div{background:#233b35;border:0;border-radius:3px;padding:5px;font-size:10px}.stats b{font-size:15px}
 #goalWrap{position:fixed;left:24px;bottom:82px;width:220px;z-index:3;height:18px}
@@ -436,18 +435,24 @@ header>*{pointer-events:auto} h1{font-size:28px;text-shadow:2px 2px #263d36;colo
 #stage .chat{max-height:115px;margin-bottom:8px}#stage .bubble{font-size:12px;border:0;border-radius:4px;background:#e6e7d7}#stage .bubble.you{background:#d3e7d5}
 #stage .reply-btn{min-height:44px;border:1px solid #617967;border-radius:3px;box-shadow:none;font-size:12px;padding:8px}
 #stage .replies{gap:5px}#stage .cust-item-chip{font-size:12px;border:0;background:#e7ddc5;border-radius:3px;margin-bottom:6px}
-#stashBox,#infoBox{display:none!important;position:fixed;z-index:8;right:22px;top:128px;width:350px;max-height:calc(100dvh - 154px);overflow:auto;box-shadow:0 12px 35px #142b2877}
-body[data-drawer="stash"] #stashBox,body[data-drawer="info"] #infoBox{display:block!important}
+#infoBox{display:none!important}
+#stashBox{position:static;margin-top:14px;width:auto;max-height:none;background:#f1e6ca;color:#263c30;border:0;border-top:1px solid #aaa58a;border-radius:0;box-shadow:none}
+#stashBox .panel-hdr{background:none;color:#263c30;padding:10px 0}
+#stashBox .panel-sub,#stashBox .inv-sub{color:#53654e}
+#stashBox .inv{max-height:none;overflow:visible;padding:0}
+#stashBox .inv-item{background:#fff5db;border:1px solid #c2b99a}
+#stashBox .price-tag{color:#263c30;background:#e2d4ac}
+#stashBox .mark,#stashBox .chance-pill{color:#514327;background:#f1dfad;border-color:#c4aa70}
 button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
 @media(max-width:700px){
  header{top:10px;left:12px;right:12px}h1{font-size:23px}.hdr-btns{gap:3px}.icon-btn{width:40px;min-width:40px;height:44px}
  #hud{top:64px;left:12px;right:12px;max-width:none;grid-template-columns:repeat(5,minmax(0,1fr))}.stats>div:nth-child(n){grid-column:auto;order:initial}.stats b{font-size:13px}
- .world-caption{top:119px;left:12px;font-size:9px;letter-spacing:1px}.world-tools{top:140px;right:12px}.world-tools button{min-width:65px;font-size:11px}
+ .world-caption{top:119px;left:12px;font-size:9px;letter-spacing:1px}
  #stage{right:10px;left:10px;bottom:10px;width:auto;max-height:42dvh}#stage .card{padding:10px}#stage .chat{max-height:64px}.cust-meta small{display:none}
  #stage .replies{grid-template-columns:1fr 1fr}#stage .reply-btn{font-size:11px;display:block}#stage .reply-btn small{display:block;margin-top:3px}
  #stage h2{font-size:21px}#stage .note{margin:4px 0}#stage .best-banner{font-size:10px;padding:4px}
  #ticker,#goalWrap{display:none!important}
- #personLabel{top:29%;left:42%;font-size:11px}#stashBox,#infoBox{right:10px;left:10px;top:192px;width:auto;max-height:calc(100dvh - 210px)}
+ #personLabel{top:29%;left:42%;font-size:11px}
 }
 
 /* In-world conversation and customer paperwork. */
@@ -500,11 +505,11 @@ button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
 .reference-book>div{padding:15px 10px;font:12px/1.8 Georgia,serif}.reference-book>div+div{border-left:2px solid #b5a57c}.reference-book hr{border:0;border-top:1px solid #b5a57c;margin:9px 0}.reference-book i{display:block;width:calc(var(--research-progress,0)*100%);border-bottom:2px solid #48694d;margin-top:16px}#researchDesk>small{display:block;background:#233b35;color:#f4e5bf;padding:6px 10px}
 @media(max-width:700px){
  header{top:6px}h1{font-size:20px}#hud{top:54px;left:10px;right:10px}.stats div{padding:3px}.stats b{font-size:12px}
- .world-tools{top:99px;right:10px}.world-tools button{min-height:44px}
+
  #stage{top:61dvh;bottom:8px;max-height:none}#stage #chatBox{max-height:72px;margin:3px 0 6px}
  #stage .card{padding:8px}#stage .reply-btn{min-height:44px}#stage .cust-item-chip{margin:0;font-size:11px}
  #researchDesk{left:calc(50% - 135px);top:25%;width:270px}.reference-book{min-height:115px}.reference-book>div{font-size:11px;padding:7px 9px}
- #stashBox,#infoBox{top:150px;max-height:calc(100dvh - 164px)}
+
 }
 </style>
 </head>
@@ -519,7 +524,7 @@ button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
   <div id="inspectionCue" role="status" hidden></div>
   <div id="researchDesk" hidden aria-label="Appraisal reference desk"><div class="reference-book"><div>CONDITION<br>REFERENCE<hr>Serial &amp; materials<hr>Market records</div><div>APPRAISAL NOTES<hr><span id="researchPhase">Compare condition</span><i></i></div></div><small id="researchTool">Reference guide &amp; item notes</small></div>
 </div>
-<nav class="world-tools" aria-label="Shop drawers"><button onclick="toggleDrawer('stash')">Stash / prices</button><button onclick="toggleDrawer('info')">Item notes</button></nav>
+
 <main>
   <header>
     <h1>FLIP STASH</h1>
@@ -581,7 +586,7 @@ button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
       <li><b>Expert Contract:</b> Sign a 7-day Expert Retainer, then pay <b>$25 per call</b> for a full appraisal. You must price &amp; sell expert-checked items at or above their appraised price!</li>
       <li><b>Rarity &amp; Haggling:</b> Each day unlocks pricier &amp; rarer items. Haggling takes 1 second for a reply (unless they refuse and walk immediately).</li>
       <li><b>Overnight stock:</b> New purchases are held until tomorrow. Use the after-hours workbench to inspect or restore them. Old stock stays available.</li>
-      <li><b>Visitors &amp; pricing:</b> People enter one at a time, with at most three inside. Some only browse. Fair prices relative to market value bring buyers more often; sellers still arrive with empty shelves. Close early from the waiting screen when you're ready.</li>
+      <li><b>Visitors &amp; pricing:</b> People enter one at a time, with at most three inside. Some only browse. Fair prices relative to market value bring buyers more often; sellers still arrive with empty shelves. At closing time, finish your current trade while everyone else heads out. The workbench opens once the last visitor leaves.</li>
     </ul>
     <div class="btns"><button class="go" id="closeHelp">Got it!</button></div>
   </div>
@@ -940,13 +945,25 @@ function spawnNextCustomer(){
  const visitor=s.visitors?.find(v=>v.id===s.activeVisitor);
  if(visitor)visitor.state='leaving';
  s.cust=null;s.activeVisitor=null;
- if(s.timeLeft<=0){endDay();return;}
+ if(s.timeLeft<=0)beginClosing();
  render();
+}
+function beginClosing(){
+ if(s.phase!=='counter'||s.timeLeft>0)return;
+ const changed=!s.closing;
+ s.closing=true;
+ // Only an unfinished trade may stay. Reserved/queued arrivals leave too.
+ if(s.cust?.done&&!busyLabel){s.cust=null;s.activeVisitor=null;}
+ if(!s.cust)s.activeVisitor=null;
+ for(const v of s.visitors)if(!s.cust||v.id!==s.activeVisitor)v.state='leaving';
+ if(changed)render();
 }
 function stepVisitors(dt){
  if(!s||s.phase!=='counter'||document.hidden||$('helpModal').classList.contains('open')||$('resetModal').classList.contains('open'))return;
  ensureShopQueue();s.shopElapsed+=dt;
- if(s.timeLeft<=0&&!s.cust){endDay();return;}
+ const hadCustomer=!!s.cust;
+ if(s.timeLeft<=0)beginClosing();
+ if(hadCustomer&&!s.cust)render();
  if(s.timeLeft>0&&s.shopElapsed>=s.nextArrival&&s.visitors.length<3){
   const pool=CUSTOMERS.filter(p=>!s.visitors.some(v=>v.person.name===p.name));
   const person=pick(pool),profile=trafficProfile();
@@ -976,6 +993,7 @@ function stepVisitors(dt){
   if(v.state==='browsing'){v.dwell-=dt;if(v.dwell<=0)v.state='leaving';}
  }
  s.visitors=s.visitors.filter(v=>!(v.state==='leaving'&&v.z>=12.79));
+ if(s.closing&&!s.cust&&!s.visitors.length){endDay();return;}
  if(changed)render();
 }
 
@@ -988,11 +1006,12 @@ function startTimer(){
       s.timeLeft--;
       updateTimerUI();saveRun();
       if(s.timeLeft === 0){
-        toast("⏰ Time's up! Finish your current customer to close the shop.");
+        beginClosing();
+        toast("Closing time · visitors are heading out. Finish any current trade.");
         sfx("click");
         render();
       }
-    }
+    }else if(s.closing)saveRun();
   }, 1000);
 }
 function stopTimer(){
@@ -1076,16 +1095,21 @@ function newDay(){
   s.nextTrend = makeTrend(s.trend.cat);
   s.stats.dayStartCash = s.cash;
   s.timeLeft = DAY_SECONDS;
+  s.closing=false;
   s.phase = "counter";
   s.cust=null;s.activeVisitor=null;s.visitors=[];s.shopQueue=[];s.shopElapsed=0;s.nextArrival=1;s.arrivalCount=0;
   startTimer();
 }
 
 function endDay(){
+  if(s.phase!=='counter'||s.timeLeft>0||s.cust||s.visitors?.length)return;
   stopTimer();
   clearActionTimer();
   s.cust = null;
   s.phase = "dayend";s.visitors=[];s.activeVisitor=null;
+  if(s.pendingWin){
+    s.pendingWin=false;s.phase="win";saveRecords(true);clearSave();sfx("win");celebrate();
+  }
   s.shopQueue = [];
   sfx("click");
   render();
@@ -1272,6 +1296,7 @@ function completeStashSale(it, price, c){
   toast(`📈 Sold ${it.name} for ${money(price)} (${tag})`);
   sfx(gain >= 0 ? "coin" : "bad");
   if(!s.endless && s.cash >= s.goal){
+    if(s.timeLeft<=0){s.pendingWin=true;return;}
     stopTimer();
     s.phase = "win";
     saveRecords(true);
@@ -1371,7 +1396,7 @@ function getRank(){
 
 function renderInfoPanel(){
   if(s.phase !== "counter" || !s.cust){
-    $("infoSub").textContent = s.phase==='counter'?'Waiting for a visitor':'Counter closed';
+    $("infoSub").textContent = s.phase==='counter'?(s.closing?'Closing · visitors heading out':'Waiting for a visitor'):'Counter closed';
     $("infoBody").innerHTML = `<div class="inv-empty">Item details &amp; inspection notes appear here when a customer is at your counter.</div>`;
     return;
   }
@@ -1460,7 +1485,7 @@ function view(){
 
   if(s.phase === "counter"){
     const c = s.cust;
-    if(!c)return `<h2>Shop is open</h2><p class="note">Waiting for the next visitor.</p><p class="traffic-note">Fair shelf prices bring buyers more often. Sellers and visitors still stop by when your shelves are empty.</p><button onclick="endDay()">Close early · workbench</button>`;
+    if(!c)return s.closing?`<h2>Closing time</h2><p class="note" role="status">Waiting for the last visitors to leave.</p><p class="traffic-note">The workbench opens once everyone is outside.</p>`:`<h2>Shop is open</h2><p class="note">Waiting for the next visitor.</p><p class="traffic-note">Fair shelf prices bring buyers more often. Sellers and visitors still stop by when your shelves are empty.</p>`;
     const it = c.item;
     const timeUp = s.timeLeft <= 0;
     const full = s.stash.length >= maxSlots();
@@ -1470,7 +1495,7 @@ function view(){
       repliesHtml = `
         <div class="btns">
           ${timeUp
-            ? `<button class="go" onclick="endDay()">Close Shop for Day ${s.day} →</button>`
+            ? `<p class="note" role="status">Trade finished · customer heading out.</p>`
             : `<button class="go" onclick="spawnNextCustomer()">Finish conversation</button>`}
         </div>`;
     }else if(c.type === "seller"){
@@ -1512,7 +1537,7 @@ function view(){
 
     return `
       <span class="phase-pill">Counter · Day ${s.day} · ${c.type === "seller" ? "Seller" : "Buyer"}</span>
-      ${timeUp ? `<div class="sub-banner">⏰ Time's up! Finish this customer to close for the day.</div>` : ""}
+      ${timeUp ? `<div class="sub-banner">Closing time · finish this trade while other visitors head out.</div>` : ""}
       <div class="cust-hdr">
         <div class="cust-avatar" role="img" aria-label="${c.person.name}">${personArt(c.person)}</div>
         <div class="cust-meta">
@@ -1562,7 +1587,7 @@ function render(){
   $("goalWrap").style.display = playing ? "block" : "none";
   $("ticker").style.display = playing && s.phase !== "win" && s.phase !== "lose" ? "grid" : "none";
   $("stashBox").style.display = playing ? "block" : "none";
-  $("infoBox").style.display = playing ? "block" : "none";
+
   $("workspace").classList.toggle("playing", playing);
 
   if(playing){
@@ -1631,7 +1656,10 @@ function render(){
   }
 
   const key = [s.phase, s.day, s.cust && s.cust.person.name, s.cust && s.cust.done].join();
+  const stock=$('stashBox');stock.remove();
   $("stage").innerHTML = `<div class="card" ${key === s.key ? 'style="animation:none"' : ""}>${view()}</div>`;
+  stock.style.display=['counter','dayend'].includes(s.phase)?'block':'none';
+  $('stage').querySelector('.card').append(stock);
   s.key = key;
   const chatBox = $("chatBox");
   if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
@@ -1679,7 +1707,7 @@ function renderWorldSpeech(){
   if(!c){
     clearShopActors();
     if($('paperModal').open)$('paperModal').close();
-    document.body.dataset.drawer='';
+
     return;
   }
   const customer=[...c.chat].reverse().find(m=>m.who==='cust');
@@ -1689,14 +1717,7 @@ function renderWorldSpeech(){
   $('playerSpeech').innerHTML=reply?`<b>YOU · SHOPKEEPER</b>${escapeHTML(reply.text)}`:'';
   if($('paperModal').open)openPaper();
 }
-function toggleDrawer(which){
-  if(which==='info'){openPaper();return;}
-
-  document.body.dataset.drawer=document.body.dataset.drawer===which?'':which;
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.dataset.drawer='';});
-let shopYaw=0, shopTargetYaw=0, clearShopActors=()=>{};
-function shopLook(delta){shopTargetYaw=Math.max(-.32,Math.min(.32,shopTargetYaw+delta));}
+let clearShopActors=()=>{};
 // Closed, faceted ellipsoids: rounded forms retain their volume from every side.
 function meshTone(color,factor){return '#'+color.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*factor)).toString(16).padStart(2,'0')).join('');}
 function roundedMesh(emit,x,y,z,rx,ry,rz,color){
@@ -1756,13 +1777,12 @@ function itemModel(name,emit){
 function initShopWorld(){
   const canvas=$('shopCanvas'),ctx=canvas.getContext('2d');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let w=0,h=0,f=0,cx=0,cy=0,faces=[],labels=[],last=0,actors=new Map(),drag=null;
+  let w=0,h=0,f=0,cx=0,cy=0,faces=[],labels=[],last=0,actors=new Map();
   clearShopActors=()=>actors.clear();
   const palettes=[['#bb805e','#332821','#c56b45'],['#794b36','#202a29','#426f83'],['#ddb38c','#c6c7b7','#879d62'],['#bf8a68','#38332e','#ba963e'],['#925b41','#302c39','#8a6490'],['#e7b78b','#6e4830','#448b7b'],['#c18c72','#392a25','#bd6574'],['#a87450','#252626','#657aaa']];
   function project(p){
     let x=p[0],y=p[1]-1.7,z=p[2]+3.4;
-    const a=shopYaw;const xx=x*Math.cos(a)-z*Math.sin(a);z=x*Math.sin(a)+z*Math.cos(a);
-    return [cx+xx*f/z,cy-y*f/z,z];
+    return [cx+x*f/z,cy-y*f/z,z];
   }
   function poly(points,color){const ps=points.map(project);if(ps.some(p=>p[2]<.15))return;faces.push({ps,color,z:ps.reduce((n,p)=>n+p[2],0)/ps.length});}
   function box(x,y,z,a,b,c,col){
@@ -1805,7 +1825,7 @@ function initShopWorld(){
     if(w!==rect.width||h!==rect.height){w=rect.width;h=rect.height;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
     const active=!!(s?.phase==='counter'&&s.cust);
     const mobile=w<700;f=mobile?w*1.16:h*.94;cx=w*(mobile?.48:.40);cy=h*(mobile?.43:.46);
-    shopYaw+=(shopTargetYaw-shopYaw)*(reduced.matches?1:.12);
+
     faces=[];labels=[];ctx.fillStyle='#a7bbaa';ctx.fillRect(0,0,w,h);
     // Room shell, tiled floor, beams, glowing fixtures and street-facing doorway.
     for(let z=-1;z<13;z++)for(let x=-6;x<6;x++)poly([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#b4aa8b':'#c7b99b');
@@ -1815,8 +1835,8 @@ function initShopWorld(){
     [2,7,12].forEach(z=>{box(0,3.75,z,12,.2,.24,'#576e5e');box(0,3.65,z,2,.06,.45,s.phase==='counter'?'#fff1b6':'#667585');});
     box(.6,0,12.78,2.4,3.15,.15,'#344f46');box(.6,.13,12.66,2.05,2.85,.1,s.phase==='counter'?'#b9d4c5':'#17263e');
     box(.6,.13,12.53,.08,2.85,.08,'#465f52');box(.6,1.25,12.52,2.05,.08,.08,'#465f52');
-    box(.6,0,11.9,2.6,.025,1.1,'#596f5f');label(s.phase==='counter'?'OPEN / FLIP STASH':'CLOSED / GOOD NIGHT',.6,3.44,12.4);
-    box(-3.6,1.6,12.7,2.5,1.1,.13,'#294b40');label('BUY · SELL · TRADE',-3.6,2.3,12.5);
+    box(.6,0,11.9,2.6,.025,1.1,'#596f5f');
+
     // Side shelves stocked with dimensional books, radios and boxes.
     [-4.6,4.6].forEach((x,side)=>{
       [4.5,8.7].forEach((z,unit)=>{
@@ -1826,7 +1846,7 @@ function initShopWorld(){
           if(row<3)for(let k=0;k<3;k++)modelAt(ITEMS[(side*9+unit*6+row*3+k)%ITEMS.length][1],x-.49+k*.49,y+.10,z-.4,.55);
         });
       });
-      label(side?'COLLECTIBLES':'PRE-LOVED FINDS',x,3.13,6);
+
     });
     // Central display island and a plant at the entrance.
     box(-2.45,0,7,1.4,.82,2,['#7c8a70','#d5c399','#687b65']);
@@ -1910,10 +1930,7 @@ function initShopWorld(){
     if(!mobile){const speech=$('customerSpeech');speech.style.left=Math.max(130,Math.min(w-130,p[0]))+'px';speech.style.top=Math.max(230,p[1]-8)+'px';}
     const paper=project([.95,1.04,-.35]);$('itemPaper').style.left=paper[0]+'px';$('itemPaper').style.top=(mobile?Math.min(paper[1],$('stage').getBoundingClientRect().top-44):paper[1])+'px';
   }
-  canvas.addEventListener('pointerdown',e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);});
-  canvas.addEventListener('pointerup',()=>drag=null);
-  canvas.addEventListener('pointercancel',()=>drag=null);
-  canvas.addEventListener('pointermove',e=>{if(drag!==null){shopLook((drag-e.clientX)*.002);drag=e.clientX;}else if(e.pointerType==='mouse')shopTargetYaw=(e.clientX/w-.5)*.18;});
+
   requestAnimationFrame(frame);
 }
 setupTitle(true);

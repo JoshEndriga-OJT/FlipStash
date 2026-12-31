@@ -43,7 +43,7 @@ with sync_playwright() as p:
   page.evaluate("s.nextArrival=s.shopElapsed;window.oldRandom=Math.random;Math.random=()=>.1;stepVisitors(.05);Math.random=oldRandom")
   assert page.evaluate("s.visitors.some(v=>v.kind==='browse')")
   assert page.evaluate("(()=>{for(let i=0;i<500;i++)stepVisitors(.1);return s.visitors.length<=3})()")
-  page.evaluate('s.cash=500;sellerBuy();endDay()')
+  page.evaluate('s.cash=500;sellerBuy();s.timeLeft=0;for(let i=0;i<100;i++)stepVisitors(.1)')
   assert page.evaluate('s.stash[0].acquisitionDay===s.day')
   page.evaluate("s.stash[0].cleanable=true;s.stash[0].cleanCost=15;s.stash[0].knownMajor=false;s.stash[0].knownSmall=false;s.stash[0].checkedClean=false;render();workbenchCheck(s.stash[0].id)")
   assert page.evaluate('!!busyLabel&&!s.stash[0].knownMajor')
@@ -70,7 +70,7 @@ with sync_playwright() as p:
   assert page.evaluate('eligibleStock().length===1')
   remaining=page.evaluate('s.timeLeft');page.wait_for_timeout(1200)
   assert page.evaluate('s.timeLeft')<remaining
-  page.evaluate('stopTimer();s.timeLeft=0;stepVisitors(.1)')
+  page.evaluate('stopTimer();s.timeLeft=0;for(let i=0;i<100;i++)stepVisitors(.1)')
   assert page.evaluate("s.phase==='dayend'")
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   results.append({'viewport':[width,height],'lifecycle_saves_workbench_traffic':'passed'})

@@ -112,11 +112,11 @@ with sync_playwright() as p:
  mp.locator('#itemPaper').tap();assert mp.locator('#paperModal').evaluate('(e)=>e.open')
  mp.get_by_role('button',name='Return to counter').tap()
  client=mobile.new_cdp_session(mp)
- before=mp.evaluate('shopTargetYaw')
+ before=mp.evaluate("typeof shopTargetYaw")
  client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':190,'y':370}]})
  client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':250,'y':370}]})
  client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
- assert mp.evaluate('shopTargetYaw')!=before
+ assert mp.evaluate("typeof shopTargetYaw")==before=='undefined'
  mp.emulate_media(reduced_motion='reduce')
  mp.evaluate('stopTimer();sellerAsk()');mp.wait_for_timeout(350)
  assert mp.locator('#shopCanvas').get_attribute('data-inspecting')=='true'

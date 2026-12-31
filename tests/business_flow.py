@@ -20,7 +20,7 @@ with sync_playwright() as p:
  assert page.evaluate('!!s.cust.offerError')
  page.evaluate('s.cash=1000;sellerBuy()')
  assert page.evaluate('s.stash[0].acquisitionDay===s.day && makeBuyerCustomer()===null'), 'New stock is quarantined'
- page.evaluate('endDay()')
+ page.evaluate('s.timeLeft=0;for(let i=0;i<100;i++)stepVisitors(.1)')
  assert page.locator('#workbench').is_visible()
  page.evaluate('s.day++;newDay();stopTimer()')
  assert page.evaluate('eligibleStock().length===1')
