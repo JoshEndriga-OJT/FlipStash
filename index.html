@@ -55,6 +55,22 @@ h1{
   user-select:none;
 }
 .hdr-btns{display:flex;flex:none;gap:6px}
+.hdr-left{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.menu-wrap{position:relative}
+.menu-btn{font-size:22px;line-height:1}
+#menuPanel{
+  position:absolute;left:0;top:50px;width:245px;background:#faf0d9;color:#263c30;
+  border:1px solid #8d9b83;border-radius:5px;box-shadow:0 8px 30px #162e2655;
+  padding:10px;display:none;pointer-events:auto;z-index:30;
+}
+#menuPanel.open{display:grid;gap:6px}
+#menuPanel h3{font-size:15px;margin:2px 4px 4px}
+#menuPanel button{width:100%;min-height:40px;text-align:left;box-shadow:none;font-size:12px}
+#devTools{display:none;border-top:1px solid #bcb79c;padding-top:8px;gap:6px}
+#devTools.open{display:grid}
+.dev-row{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.dev-row input,.dev-row select{min-width:0;height:36px;border:1px solid #617967;border-radius:3px;padding:4px;background:#fffdf5;color:#243c30;font:700 12px 'Trebuchet MS'}
+.dev-row button{min-width:72px;width:auto;font-size:11px;padding:6px}
 .icon-btn{
   flex:none;width:36px;min-width:36px;height:36px;padding:0;
   display:grid;place-items:center;
@@ -527,9 +543,25 @@ button:focus-visible{outline:3px solid #e3a443;outline-offset:3px}
 
 <main>
   <header>
-    <h1>FLIP STASH</h1>
+    <div class="hdr-left">
+      <div class="menu-wrap">
+        <button class="icon-btn menu-btn" id="btnMenu" title="Open menu" aria-label="Open menu" aria-expanded="false">☰</button>
+        <div id="menuPanel" aria-label="Game menu">
+          <h3>Game Menu</h3>
+          <button id="btnSound" title="Toggle sound">🔊 Volume: On</button>
+          <button id="btnRetry">↺ Retry Run</button>
+          <button id="btnMainMenu">⌂ Back to Main Menu</button>
+          <button id="btnDev" aria-expanded="false">🛠 Developer Options</button>
+          <div id="devTools">
+            <div class="dev-row"><input id="devCash" type="number" min="1" step="1" value="500" aria-label="Cash amount"><button id="devGiveCash" class="go">Give cash</button></div>
+            <div class="dev-row"><select id="devUpgrade" aria-label="Upgrade to unlock"></select><button id="devUnlockUpgrade" class="mid">Unlock</button></div>
+            <div class="dev-row"><select id="devItem" aria-label="Item to acquire"></select><button id="devAcquireItem" class="sky">Acquire</button></div>
+          </div>
+        </div>
+      </div>
+      <h1>FLIP STASH</h1>
+    </div>
     <div class="hdr-btns">
-      <button class="icon-btn" id="btnSound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
       <button class="icon-btn" id="btnHelp" title="How to play" aria-label="How to play">?</button>
       <button class="icon-btn" id="btnReset" title="New run" aria-label="New run">↺</button>
     </div>
@@ -669,6 +701,7 @@ const UPGRADES = [
 
 const EXPERT_CALL_COST = 25;
 const DAY_SECONDS = 100;
+const COUNTER_ITEM_SCALE = .78;
 const STORE_KEY = "flipstash_v3_stats";
 const SAVE_KEY = "flipstash_v3_save";
 const PREF_KEY = "flipstash_v3_prefs";
@@ -930,6 +963,8 @@ function makeBuyerCustomer(){
 
 // Shared room/counter axis for doorway geometry and visitor routes.
 const SHOP_DOOR={x:0,entryZ:12.3,exitZ:12.8};
+const QUEUE_SPOTS=[{x:1.75,z:5.0},{x:1.75,z:6.7}];
+const BROWSE_SPOTS=[{x:-3.2,z:6.0},{x:-3.45,z:7.7}];
 // Saved simulation time advances only while this shop is visible and unpaused.
 function eligibleStock(){return s.stash.filter(it=>(it.acquisitionDay??0)<s.day);}
 // Two open racks, one real item per shelf; the upgrade unlocks the top tier.
@@ -974,6 +1009,29 @@ function turnVisitor(v,target,dt){
 function visitorFacing(v){
  return -v.x*Math.sin(v.heading||0)+(v.z+3.4)*Math.cos(v.heading||0)>0?'front':'back';
 }
+function visitorTarget(v){
+ if(v.state==='leaving')return {x:SHOP_DOOR.x,z:SHOP_DOOR.exitZ};
+ if(v.state==='counter')return {x:v.x,z:v.z};
+ if(v.kind==='browse'){
+  const index=s.visitors.filter(x=>x.kind==='browse').indexOf(v);
+  return BROWSE_SPOTS[Math.min(index,BROWSE_SPOTS.length-1)];
+ }
+ if(!s.activeVisitor||s.activeVisitor===v.id)return {x:0,z:2};
+ const queue=s.visitors.filter(x=>x.kind!=='browse'&&x.id!==s.activeVisitor);
+ const index=Math.max(0,queue.indexOf(v));
+ return QUEUE_SPOTS[Math.min(index,QUEUE_SPOTS.length-1)];
+}
+function separateVisitors(){
+ for(let i=0;i<s.visitors.length;i++)for(let j=i+1;j<s.visitors.length;j++){
+  const a=s.visitors[i],b=s.visitors[j];let dx=b.x-a.x,dz=b.z-a.z;
+  let dist=Math.hypot(dx,dz);if(dist>=.78)continue;
+  if((a.state==='leaving'&&Math.hypot(a.x-SHOP_DOOR.x,a.z-SHOP_DOOR.exitZ)<1)||
+     (b.state==='leaving'&&Math.hypot(b.x-SHOP_DOOR.x,b.z-SHOP_DOOR.exitZ)<1))continue;
+  if(dist<.001){dx=(j-i)%2?.1:-.1;dz=0;dist=Math.abs(dx);}
+  const push=(.78-dist)/2,nx=dx/dist,nz=dz/dist;
+  a.x-=nx*push;a.z-=nz*push;b.x+=nx*push;b.z+=nz*push;
+ }
+}
 function stepVisitors(dt){
  if(!s||s.phase!=='counter'||document.hidden||$('helpModal').classList.contains('open')||$('resetModal').classList.contains('open'))return;
  ensureShopQueue();s.shopElapsed+=dt;
@@ -989,12 +1047,8 @@ function stepVisitors(dt){
  }
  let changed=false;
  for(const v of s.visitors){
-  let tx=v.x,tz=v.z;
-  if(v.state==='entering'){
-   if(v.kind==='browse'){tx=-3.2;tz=6;}
-   else if(!s.activeVisitor||s.activeVisitor===v.id){s.activeVisitor=v.id;tx=0;tz=2;}
-   else {tx=1.6;tz=5;}
-  }else if(v.state==='leaving'){tx=SHOP_DOOR.x;tz=SHOP_DOOR.exitZ;}
+  if(v.state==='entering'&&v.kind!=='browse'&&(!s.activeVisitor||s.activeVisitor===v.id))s.activeVisitor=v.id;
+  const {x:tx,z:tz}=visitorTarget(v);
   const dist=Math.hypot(tx-v.x,tz-v.z);
   const target=dist>.001?Math.atan2(tx-v.x,v.z-tz):v.state==='browsing'?Math.atan2(-3-v.x,v.z-8):0;
   const turning=turnVisitor(v,target,dt);
@@ -1013,6 +1067,7 @@ function stepVisitors(dt){
   }
   if(v.state==='browsing'){v.dwell-=dt;if(v.dwell<=0)v.state='leaving';}
  }
+ separateVisitors();
  s.visitors=s.visitors.filter(v=>!(v.state==='leaving'&&Math.hypot(v.x-SHOP_DOOR.x,v.z-SHOP_DOOR.exitZ)<.02));
  if(s.closing&&!s.cust&&!s.visitors.length){endDay();return;}
  if(changed)render();
@@ -1695,13 +1750,67 @@ function render(){
   saveRun();
 }
 
-$("btnSound").textContent = soundOn ? "🔊" : "🔇";
+function closeMenu(){
+  $("menuPanel").classList.remove("open");
+  $("btnMenu").setAttribute("aria-expanded","false");
+}
+function requireActiveRun(){
+  if(s.phase === "title"){toast("Open a shop before using developer options.");return false;}
+  return true;
+}
+function retryRun(){
+  const diff=s.diff||"normal";
+  closeMenu();setupTitle(false);startRun(diff);
+}
+function devGiveCash(){
+  if(!requireActiveRun())return;
+  const amount=Math.max(1,Math.round(Number($("devCash").value)||0));
+  changeCash(amount);toast(`Developer: added ${money(amount)}.`);render();
+}
+function devUnlockUpgrade(){
+  if(!requireActiveRun())return;
+  const id=$("devUpgrade").value,u=UPGRADES.find(x=>x.id===id);
+  if(!u)return;
+  s.upg[id]=true;toast(`Developer: unlocked ${u.name}.`);render();saveRun();
+}
+function devAcquireItem(){
+  if(!requireActiveRun())return;
+  if(s.stash.length>=maxSlots()){toast("Stash is full. Unlock Extra Shelf first.");return;}
+  const base=ITEMS[Number($("devItem").value)||0];
+  const [icon,name,cat,value,rarity]=base,cond=CONDS[0];
+  const item={id:`dev-${Math.random().toString(36).slice(2)}`,icon,name,cat,base,value,rarity,
+    cond:cond.name,condCls:cond.cls,cleanable:false,cleanCost:0,ask:0,paid:0,
+    acquisitionDay:Math.max(0,s.day-1),major:null,small:null,knownMajor:true,knownSmall:true,
+    checkedClean:true,manualChecks:0,expertPrice:null,sellPrice:Math.round(value*1.1)};
+  s.stash.push(item);toast(`Developer: acquired ${name}.`);render();saveRun();
+}
+function populateDevTools(){
+  $("devUpgrade").innerHTML=UPGRADES.map(u=>`<option value="${u.id}">${u.ico} ${u.name}</option>`).join("");
+  $("devItem").innerHTML=ITEMS.map((it,i)=>`<option value="${i}">${it[0]} ${it[1]}</option>`).join("");
+}
+populateDevTools();
+$("btnMenu").onclick = e => {
+  e.stopPropagation();
+  const open=$("menuPanel").classList.toggle("open");
+  $("btnMenu").setAttribute("aria-expanded",String(open));
+};
+document.addEventListener("click",e=>{if(!$("menuPanel").contains(e.target)&&e.target!==$("btnMenu"))closeMenu();});
+$("btnSound").textContent = soundOn ? "🔊 Volume: On" : "🔇 Volume: Off";
 $("btnSound").onclick = () => {
   soundOn = !soundOn;
-  $("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  $("btnSound").textContent = soundOn ? "🔊 Volume: On" : "🔇 Volume: Off";
   savePrefs();
   if(soundOn) sfx("click");
 };
+$("btnRetry").onclick = retryRun;
+$("btnMainMenu").onclick = () => { closeMenu();setupTitle(false); };
+$("btnDev").onclick = () => {
+  const open=$("devTools").classList.toggle("open");
+  $("btnDev").setAttribute("aria-expanded",String(open));
+};
+$("devGiveCash").onclick = devGiveCash;
+$("devUnlockUpgrade").onclick = devUnlockUpgrade;
+$("devAcquireItem").onclick = devAcquireItem;
 $("btnHelp").onclick = () => { $("helpModal").classList.add("open"); sfx("click"); };
 $("closeHelp").onclick = () => { $("helpModal").classList.remove("open"); sfx("click"); };
 $("helpModal").onclick = e => { if(e.target === $("helpModal")) $("helpModal").classList.remove("open"); };
@@ -1919,7 +2028,7 @@ function initShopWorld(){
     let heldFaces=[];
     $('shopWorld').dataset.inspecting=String(inspecting);
     if(active){
-      if(!inspecting)modelAt(s.cust.item.name,.05,1.04,-.3,1.35);
+      if(!inspecting)modelAt(s.cust.item.name,.05,1.04,-.3,COUNTER_ITEM_SCALE);
 
       let cuePoint=project([.05,1.01,-.9]);
       if(inspecting){
@@ -1942,7 +2051,7 @@ function initShopWorld(){
         const actual=[];
         heldFaces=turned.map((face,i)=>({color:face.color,z:face.ps.reduce((n,p)=>n+p[2],0)/face.ps.length,ps:face.ps.map((p,j)=>{
           const held=[midX+(p[0]/(3+p[2])-(minX+maxX)/2)*fit,midY+(-p[1]/(3+p[2])-(minY+maxY)/2)*fit];
-          const original=mesh[i].ps[j],rest=project([.05+original[0]*1.35,1.04+original[1]*1.35,-.3+original[2]*1.35]);
+          const original=mesh[i].ps[j],rest=project([.05+original[0]*COUNTER_ITEM_SCALE,1.04+original[1]*COUNTER_ITEM_SCALE,-.3+original[2]*COUNTER_ITEM_SCALE]);
           const point=[rest[0]+(held[0]-rest[0])*lift,rest[1]+(held[1]-rest[1])*lift];if(face.item)actual.push(point);return point;
         })}));
         canvas.dataset.itemBounds=JSON.stringify({left:Math.min(...actual.map(p=>p[0])),right:Math.max(...actual.map(p=>p[0])),top:Math.min(...actual.map(p=>p[1])),bottom:Math.max(...actual.map(p=>p[1]))});
@@ -1958,7 +2067,7 @@ function initShopWorld(){
     $('researchDesk').hidden=!researching;$('researchDesk').dataset.tool=String(hasUpg('tool'));
     if(researching){const p=Math.max(0,Math.min(1,1-(actionEndsAt-Date.now())/3000));$('researchPhase').textContent=p<.33?'Compare materials':p<.66?'Check reference records':'Write appraisal';$('researchDesk').style.setProperty('--research-progress',p);$('researchTool').textContent=hasUpg('tool')?'Bench magnifier · condition reference':'Research guide · market records';}
     canvas.dataset.researching=String(researching);
-    canvas.dataset.inspecting=String(inspecting);canvas.dataset.inspectionStyle=inspecting?'closeup':'rest';canvas.dataset.itemAngle=angle.toFixed(3);canvas.dataset.itemModel=active?s.cust.item.name:'';
+    canvas.dataset.inspecting=String(inspecting);canvas.dataset.inspectionStyle=inspecting?'closeup':'rest';canvas.dataset.counterItemScale=String(COUNTER_ITEM_SCALE);canvas.dataset.itemAngle=angle.toFixed(3);canvas.dataset.itemModel=active?s.cust.item.name:'';
     box(2.6,1,-.3,.6,.06,.5,'#d8d1b0');
     paintFaces();
     // Cool, dim after-hours illumination; the doorway and fixtures are off.
