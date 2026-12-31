@@ -11,6 +11,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto((ROOT/'index.html').as_uri())
  page.get_by_role('button',name='Open Shop',exact=True).click()
+ page.wait_for_function('s.cust!==null',timeout=12000)
  page.evaluate("stopTimer();soundOn=false;s.cust.item.name='Limited plush';render()")
  dimensions=page.evaluate("(()=>{let v=[];itemModel('Limited plush',ps=>v.push(...ps));return [0,1,2].map(i=>Math.max(...v.map(p=>p[i]))-Math.min(...v.map(p=>p[i])))})()")
  assert dimensions[2]>.4, 'Plush needs substantial rounded front-to-back depth'
@@ -19,7 +20,7 @@ with sync_playwright() as p:
  assert jacket>=.2, 'Jacket torso and sleeves need wearable volume'
  page.get_by_role('button',name='Check item manually',exact=False).click()
  page.wait_for_timeout(1100)
- assert page.locator('#shopCanvas').get_attribute('data-inspection-style')=='hands', 'Manual check must use supporting hands'
+ assert page.locator('#shopCanvas').get_attribute('data-inspection-style')=='closeup', 'Manual check must show an item-only close-up'
  assert abs(float(page.locator('#shopCanvas').get_attribute('data-item-angle')))<1.3, 'No full spin'
  assert 'ROTATING' not in page.locator('#inspectionCue').inner_text()
  page.screenshot(path=str(OUT/'flip-held-desktop.png'))
@@ -44,6 +45,10 @@ with sync_playwright() as p:
    if name=='Limited plush':
     page.screenshot(path=str(OUT/f'flip-held-{width}x{height}.png'))
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ # The close-up builder may only receive geometry from itemModel, not hand meshes.
+ source=(ROOT/'index.html').read_text(encoding='utf-8')
+ closeup=source.split('const mesh=[];itemModel(s.cust.item.name,',1)[1].split('const lift=',1)[0]
+ assert 'roundedMesh(' not in closeup and 'item:false' not in closeup
  # Real mobile action: sample every phase through the unmodified three-second timer.
  page.set_viewport_size({'width':390,'height':844})
  page.evaluate("clearActionTimer();busyLabel='';s.cust=makeSellerCustomer();s.cust.item.name='Limited plush';render()")
