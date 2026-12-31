@@ -928,6 +928,8 @@ function makeBuyerCustomer(){
   };
 }
 
+// Shared room/counter axis for doorway geometry and visitor routes.
+const SHOP_DOOR={x:0,entryZ:12.3,exitZ:12.8};
 // Saved simulation time advances only while this shop is visible and unpaused.
 function eligibleStock(){return s.stash.filter(it=>(it.acquisitionDay??0)<s.day);}
 function trafficProfile(){
@@ -968,7 +970,7 @@ function stepVisitors(dt){
   const pool=CUSTOMERS.filter(p=>!s.visitors.some(v=>v.person.name===p.name));
   const person=pick(pool),profile=trafficProfile();
   const kind=s.arrivalCount===0?'seller':Math.random()<.28?'browse':Math.random()<profile.buyerChance?'buyer':'seller';
-  s.visitors.push({id:'visit-'+s.day+'-'+(s.arrivalCount||0),person,kind,x:.6,z:12.3,state:'entering',dwell:7+Math.random()*5,moving:false});
+  s.visitors.push({id:'visit-'+s.day+'-'+(s.arrivalCount||0),person,kind,x:SHOP_DOOR.x,z:SHOP_DOOR.entryZ,state:'entering',dwell:7+Math.random()*5,moving:false});
   s.arrivalCount=(s.arrivalCount||0)+1;s.nextArrival=s.shopElapsed+profile.interval*(.85+Math.random()*.3);
  }
  let changed=false;
@@ -978,7 +980,7 @@ function stepVisitors(dt){
    if(v.kind==='browse'){tx=-3.2;tz=6;}
    else if(!s.activeVisitor||s.activeVisitor===v.id){s.activeVisitor=v.id;tx=0;tz=2;}
    else {tx=1.6;tz=5;}
-  }else if(v.state==='leaving'){tx=.6;tz=12.8;}
+  }else if(v.state==='leaving'){tx=SHOP_DOOR.x;tz=SHOP_DOOR.exitZ;}
   const dist=Math.hypot(tx-v.x,tz-v.z),step=Math.min(dist,dt*2.1);
   v.moving=step>.00001;
   if(dist){v.x+=(tx-v.x)*step/dist;v.z+=(tz-v.z)*step/dist;}
@@ -992,7 +994,7 @@ function stepVisitors(dt){
   }
   if(v.state==='browsing'){v.dwell-=dt;if(v.dwell<=0)v.state='leaving';}
  }
- s.visitors=s.visitors.filter(v=>!(v.state==='leaving'&&v.z>=12.79));
+ s.visitors=s.visitors.filter(v=>!(v.state==='leaving'&&Math.hypot(v.x-SHOP_DOOR.x,v.z-SHOP_DOOR.exitZ)<.02));
  if(s.closing&&!s.cust&&!s.visitors.length){endDay();return;}
  if(changed)render();
 }
@@ -1180,7 +1182,7 @@ function offerForm(c){
   if(c.offerDraft===undefined)c.offerDraft=String(initial);
   return `<form class="offer-form" onsubmit="event.preventDefault();submitOffer()" novalidate>
     <label for="haggleOffer">${c.type==='seller'?'Your buy offer':'Your selling price'} · whole dollars</label>
-    <div><span>$</span><input id="haggleOffer" type="number" inputmode="numeric" min="1" step="1" max="100000" aria-describedby="offerError" value="${escapeHTML(c.offerDraft)}" oninput="s.cust.offerDraft=this.value;s.cust.offerError='';saveRun()" ${busyLabel?'disabled':''}><button class="mid" ${busyLabel?'disabled':''}>Send offer</button><button type="button" onclick="toggleOffer()" aria-label="Cancel offer">Cancel</button></div>
+    <div><span>$</span><input id="haggleOffer" type="number" inputmode="numeric" min="1" step="1" max="100000" aria-describedby="offerError" value="${escapeHTML(c.offerDraft)}" oninput="s.cust.offerDraft=this.value;s.cust.offerError='';saveRun()" ${busyLabel?'disabled':''}><button class="mid" ${busyLabel?'disabled':''}>Send offer</button></div>
     <small id="offerError" role="alert">${c.offerError||'Negotiate first; confirm the deal separately.'}</small></form>`;
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -1833,24 +1835,11 @@ function initShopWorld(){
     box(-6,0,6,.2,4,14,['#647f70','#a1b4a0','#647f70']);box(6,0,6,.2,4,14,'#8ea18b');
     poly([[-6,4,-1],[6,4,-1],[6,4,13],[-6,4,13]],'#d1c8a9');
     [2,7,12].forEach(z=>{box(0,3.75,z,12,.2,.24,'#576e5e');box(0,3.65,z,2,.06,.45,s.phase==='counter'?'#fff1b6':'#667585');});
-    box(.6,0,12.78,2.4,3.15,.15,'#344f46');box(.6,.13,12.66,2.05,2.85,.1,s.phase==='counter'?'#b9d4c5':'#17263e');
-    box(.6,.13,12.53,.08,2.85,.08,'#465f52');box(.6,1.25,12.52,2.05,.08,.08,'#465f52');
-    box(.6,0,11.9,2.6,.025,1.1,'#596f5f');
+    box(SHOP_DOOR.x,0,12.78,2.4,3.15,.15,'#344f46');box(SHOP_DOOR.x,.13,12.66,2.05,2.85,.1,s.phase==='counter'?'#b9d4c5':'#17263e');
+    box(SHOP_DOOR.x,.13,12.53,.08,2.85,.08,'#465f52');box(SHOP_DOOR.x,1.25,12.52,2.05,.08,.08,'#465f52');
+    box(SHOP_DOOR.x,0,11.9,2.6,.025,1.1,'#596f5f');
 
-    // Side shelves stocked with dimensional books, radios and boxes.
-    [-4.6,4.6].forEach((x,side)=>{
-      [4.5,8.7].forEach((z,unit)=>{
-        box(x,0,z,1.5,2.8,.9,['#705b40','#b69b68','#846c48']);
-        [0.18,.95,1.72,2.49].forEach((y,row)=>{
-          box(x,y,z-.08,1.6,.09,1.1,['#c3a371','#d4b982','#826947']);
-          if(row<3)for(let k=0;k<3;k++)modelAt(ITEMS[(side*9+unit*6+row*3+k)%ITEMS.length][1],x-.49+k*.49,y+.10,z-.4,.55);
-        });
-      });
-
-    });
-    // Central display island and a plant at the entrance.
-    box(-2.45,0,7,1.4,.82,2,['#7c8a70','#d5c399','#687b65']);
-    box(-2.45,.83,7,.65,.32,.7,['#49616a','#79969a','#344d54']);
+    // Plant at the entrance; the shop floor stays clear.
     box(3.2,0,11,.55,.65,.55,'#aa7752');
     [[-.2,1.25],[.15,1.55],[.35,1.05]].forEach(([dx,y])=>{poly([[3.2,.5,11],[3.2+dx-.35,y,11],[3.2+dx,y+.2,11],[3.2+dx+.3,y-.1,11]],'#406e51');});
     const open=s?.phase==='counter';
@@ -1859,13 +1848,11 @@ function initShopWorld(){
     canvas.dataset.peopleCount=String(open?(s.visitors||[]).length:0);
     canvas.dataset.lighting=open?'day':'night';
     canvas.dataset.actors=JSON.stringify(open?(s.visitors||[]).map(v=>({id:v.id,x:v.x,z:v.z,moving:v.moving,state:v.state})):[]);
-    // Counter: foreground work surface, till, inspection mat, lamp and offered item.
+    // Counter: foreground work surface, inspection mat and offered item.
     box(0,0,-.55,8.8,.86,1.65,['#6b5640','#bfa278','#4f4938']);
     box(0,.86,-.55,9,.14,1.85,['#b79a68','#dac095','#9b825c']);
     // Broad counter planes sit behind the small props resting on them.
     faces.slice(-10).forEach(face=>face.z+=1);
-    box(-2.5,1,-.25,1,.1,.65,'#344c43');box(-2.5,1.1,-.1,.68,.35,.42,['#52695e','#7b8d7d','#3c554b']);
-    box(-2.5,1.26,-.33,.46,.14,.025,'#c5d8ad');
     box(.05,1,-.35,1.5,.025,.86,'#577365');
     const inspecting=!!(active&&busyLabel.startsWith('Checking item'));
     const progress=inspecting?Math.max(0,Math.min(1,1-(actionEndsAt-Date.now())/3000)):0;
